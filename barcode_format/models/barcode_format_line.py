@@ -25,7 +25,11 @@ class BarcodeFormatLine(models.Model):
         string="posición decimal",
     )
 
-    gs1_rule_id = fields.Many2one("barcode.rule", string="GS1 Prefix")
+    gs1_rule_id = fields.Many2one(
+        string="GS1 Prefix",
+        comodel_name="barcode.rule",
+        domain=[("barcode_nomenclature_id.is_gs1_nomenclature", "=", True)],
+    )
 
     format_type = fields.Selection(
         [("fijo", "Fijo"), ("variable", "Variable")],

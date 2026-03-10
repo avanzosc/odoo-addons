@@ -9,7 +9,7 @@
         "base",
         "stock",
         "contacts",
-        "barcodes",
+        "barcodes_gs1_nomenclature",
     ],
     "data": [
         "security/ir.model.access.csv",
