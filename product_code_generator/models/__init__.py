@@ -4,4 +4,4 @@ from . import seasonality
 from . import product_code
 from . import product_template
 from . import product_product
-from . import res_company
+# from . import res_company

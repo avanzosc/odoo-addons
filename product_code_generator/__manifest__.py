@@ -13,6 +13,9 @@
         "product_brand",
         "product_category_code",
         "product_simple_seasonality",
+        "product_variant_default_code",
+        "barcodes",
+        "barcodes_generator_product",
     ],
     "data": [
         "security/ir.model.access.csv",
@@ -20,7 +23,6 @@
         "views/seasonality_views.xml",
         "views/product_code_views.xml",
         "views/product_template_views.xml",
-        "views/res_company_views.xml",
     ],
     "pre_init_hook": "pre_init_hook",
     "installable": True,
