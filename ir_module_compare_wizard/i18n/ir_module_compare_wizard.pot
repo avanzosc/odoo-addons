@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0+e\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-07-30 12:02+0000\n"
-"PO-Revision-Date: 2025-07-30 12:02+0000\n"
+"POT-Creation-Date: 2026-11-24 07:33+0000\n"
+"PO-Revision-Date: 2026-11-24 07:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -23,6 +23,40 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__module_count
 msgid "# Modules"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.module.module,description:base.module_ir_module_compare_wizard
+msgid ""
+".. image:: https://img.shields.io/badge/licence-AGPL--3-blue.svg\n"
+"    :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html\n"
+"    :alt: License: AGPL-3\n"
+"\n"
+"========================\n"
+"Module Comparing Wizard\n"
+"========================\n"
+"\n"
+"Upload al list of modules with a file to check whether they exists or not and if in case\n"
+"that they exist if they are also installed or not.\n"
+"\n"
+"Bug Tracker\n"
+"===========\n"
+"\n"
+"Bugs are tracked on `GitHub Issues\n"
+"<https://github.com/avanzosc/odoo-addons/issues>`_. In case of trouble,\n"
+"please check there if your issue has already been reported. If you spotted\n"
+"it first, help us smash it by providing detailed and welcomed feedback.\n"
+"\n"
+"Do not contact contributors directly about support or help with technical issues.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Contributors\n"
+"------------\n"
+"\n"
+"* Unai Beristain <unaiberistain@avanzosc.es>\n"
+"* Ana Juaristi <anajuaristi@avanzosc.es>"
 msgstr ""
 
 #. module: ir_module_compare_wizard
@@ -92,6 +126,11 @@ msgid "Activity Exception Decoration"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__activity_state
 msgid "Activity State"
 msgstr ""
@@ -113,13 +152,14 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__module_author
 msgid "Author"
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__module_author_generic
+#: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_line_view_search
 msgid "Author Generic"
 msgstr ""
 
@@ -144,14 +184,22 @@ msgid "Compare Module to Install"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.ui.menu,name:ir_module_compare_wizard.module_config_import_management_menu
+#: model:ir.ui.menu,name:ir_module_compare_wizard.module_config_import_menu
+msgid "Configuration Compare Module to Install"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__create_uid
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__create_uid
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__create_date
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__create_date
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__create_date
 msgid "Created on"
 msgstr ""
 
@@ -166,8 +214,14 @@ msgid "Database Version"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__name
+msgid "Description"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__display_name
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__display_name
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -217,11 +271,6 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: ir_module_compare_wizard
-#: model:ir.model.fields,help:ir_module_compare_wizard.field_ir_module_import__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
-
-#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__import_module_id
 msgid "Found Module"
 msgstr ""
@@ -229,12 +278,6 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_view_form
 msgid "Found Modules"
-msgstr ""
-
-#. module: ir_module_compare_wizard
-#: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_line_view_search
-#: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_view_search
-msgid "Group By"
 msgstr ""
 
 #. module: ir_module_compare_wizard
@@ -255,6 +298,7 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__id
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__id
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__id
 msgid "ID"
 msgstr ""
 
@@ -312,13 +356,13 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Install Module"
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Installed Version"
 msgstr ""
 
@@ -335,12 +379,14 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__write_uid
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__write_uid
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__write_date
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__write_date
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_migration_category__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -351,7 +397,7 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Latest Version"
 msgstr ""
 
@@ -372,6 +418,11 @@ msgid "Log Info"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.model.fields,help:ir_module_compare_wizard.field_ir_module_import__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__message_has_error
 msgid "Message Delivery error"
 msgstr ""
@@ -388,25 +439,53 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Migrate Module"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.model,name:ir_module_compare_wizard.model_migration_category
+msgid "Migration Categories"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__migration_category_id
+#: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_line_view_search
+msgid "Migration Category"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__migration_hours
+msgid "Migration Hours"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.actions.act_window,name:ir_module_compare_wizard.migration_category_action
+#: model:ir.ui.menu,name:ir_module_compare_wizard.migration_category_management_menu
+#: model:ir.ui.menu,name:ir_module_compare_wizard.migration_category_menu
+msgid "Migration categories"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import_line.py:0
 msgid "Module %(module_name)s not installable"
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Module Author Generic"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.module.module,shortdesc:base.module_ir_module_compare_wizard
+msgid "Module Comparing Wizard"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 msgid "Module Name"
 msgstr ""
 
@@ -437,13 +516,13 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import_line.py:0
 msgid "No module %(module_name)s found."
 msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__module_notes
 msgid "Notes"
 msgstr ""
@@ -469,6 +548,11 @@ msgid "Number of messages with delivery error"
 msgstr ""
 
 #. module: ir_module_compare_wizard
+#: model:ir.actions.server,name:ir_module_compare_wizard.action_button_open_modules
+msgid "Open Modules"
+msgstr ""
+
+#. module: ir_module_compare_wizard
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import__old_version
 msgid "Origin Version"
 msgstr ""
@@ -490,7 +574,7 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__priority
 msgid "Priority"
 msgstr ""
@@ -529,7 +613,7 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__module_technical_name
 msgid "Technical Name"
 msgstr ""
@@ -537,6 +621,11 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_line_view_search
 msgid "To Install"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model_terms:ir.ui.view,arch_db:ir_module_compare_wizard.ir_module_import_line_base_view_tree
+msgid "Total Migration Hours"
 msgstr ""
 
 #. module: ir_module_compare_wizard
@@ -560,7 +649,7 @@ msgstr ""
 
 #. module: ir_module_compare_wizard
 #. odoo-python
-#: code:addons/ir_module_compare_wizard/models/ir_module_compare.py:0
+#: code:addons/ir_module_compare_wizard/models/ir_module_import.py:0
 #: model:ir.model.fields,field_description:ir_module_compare_wizard.field_ir_module_import_line__module_website
 msgid "Website"
 msgstr ""
@@ -618,6 +707,16 @@ msgstr ""
 #. module: ir_module_compare_wizard
 #: model:ir.model.fields.selection,name:ir_module_compare_wizard.selection__ir_module_import__old_version__v17
 msgid "v17"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.model.fields.selection,name:ir_module_compare_wizard.selection__ir_module_import__old_version__v18
+msgid "v18"
+msgstr ""
+
+#. module: ir_module_compare_wizard
+#: model:ir.model.fields.selection,name:ir_module_compare_wizard.selection__ir_module_import__old_version__v19
+msgid "v19"
 msgstr ""
 
 #. module: ir_module_compare_wizard

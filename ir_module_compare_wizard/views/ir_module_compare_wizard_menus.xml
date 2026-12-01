@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <menuitem
+        id="module_import_management_menu"
+        name="Compare Module to Install"
+        parent="base.menu_management"
+        sequence="100"
+    />
+
+    <menuitem
+        id="module_import_menu"
+        name="Compare Module to Install"
+        parent="base_import_wizard.base_import_menu"
+        sequence="5"
+    />
+
+    <menuitem
+        id="ir_module_import_menu"
+        action="ir_module_import_action"
+        parent="module_import_menu"
+        sequence="10"
+    />
+
+    <menuitem
+        id="ir_module_import_management_menu"
+        action="ir_module_import_action"
+        parent="module_import_management_menu"
+        sequence="10"
+    />
+
+    <menuitem
+        id="ir_module_import_line_menu"
+        action="ir_module_import_line_action"
+        parent="module_import_menu"
+        sequence="11"
+    />
+
+    <menuitem
+        id="ir_module_import_line_management_menu"
+        action="ir_module_import_line_action"
+        parent="module_import_management_menu"
+        sequence="11"
+    />
+
+    <menuitem
+        id="module_config_import_management_menu"
+        name="Configuration Compare Module to Install"
+        parent="base.menu_management"
+        sequence="110"
+    />
+
+    <menuitem
+        id="module_config_import_menu"
+        name="Configuration Compare Module to Install"
+        parent="base_import_wizard.base_import_menu"
+        sequence="10"
+    />
+
+    <menuitem
+        id="migration_category_menu"
+        action="migration_category_action"
+        parent="module_config_import_menu"
+        sequence="10"
+    />
+
+    <menuitem
+        id="migration_category_management_menu"
+        action="migration_category_action"
+        parent="module_config_import_management_menu"
+        sequence="10"
+    />
+</odoo>
