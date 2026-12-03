@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="action_report_weighing_ticket" model="ir.actions.report">
+    <field name="name">Weighing Ticket</field>
+    <field name="model">stock.picking</field>
+    <field name="report_type">qweb-pdf</field>
+    <field
+      name="report_name"
+    >stock_picking_weighing_report.report_weighing_ticket</field>
+    <field
+      name="report_file"
+    >stock_picking_weighing_report.report_weighing_ticket</field>
+    <field
+      name="print_report_name"
+    >'Weighing Ticket - %s - %s' % (object.partner_id.name or '', object.name)</field>
+    <field name="domain">[('sale_id', '!=', False)]</field>
+    <field name="binding_model_id" ref="stock.model_stock_picking" />
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_weighing_ticket_document">
+    <t t-call="web.external_layout">
+      <t
+        t-set="warehouse_partner"
+        t-value="o.picking_type_id.warehouse_id.partner_id or o.company_id.partner_id"
+      />
+      <t t-if="o.picking_type_code == 'incoming'">
+        <t t-set="origin_partner" t-value="o.partner_id" />
+        <t t-set="destination_partner" t-value="warehouse_partner" />
+      </t>
+      <t t-else="">
+        <t t-set="origin_partner" t-value="warehouse_partner" />
+        <t t-set="destination_partner" t-value="o.partner_id" />
+      </t>
+      <t
+        t-set="moves"
+        t-value="o.move_ids.filtered(lambda move: move.state != 'cancel')"
+      />
+      <div class="page">
+        <t t-set="layout_document_title">
+          <span>TICKET No.: </span>
+          &#160;
+          <span t-field="o.name" />
+        </t>
+        <div class="row">
+          <div class="col-6" />
+          <div class="col-6" name="date">
+            <strong>DATE:</strong>
+            &#160;
+            <span t-if="o.date_done" t-field="o.date_done" />
+            <span t-else="" t-field="o.scheduled_date" />
+          </div>
+        </div>
+        <br />
+        <div class="row" style="border:1px solid black;">
+          <div class="col-6" style="border:1px solid black;padding:2px;">
+            <br />
+            <div>
+              <strong>LICENCE PLATE:</strong>
+              &#160;
+              <span t-field="o.tractor_license_plate_id.license_plate" />
+              <t t-if="o.trailer_license_plate_id">
+                -
+                <span t-field="o.trailer_license_plate_id.license_plate" />
+              </t>
+            </div>
+            <br />
+            <div>
+              <strong>TRANSPORT DELIVERY NOTE No.:</strong>
+              &#160;
+              <span t-field="o.sale_id.name" />
+            </div>
+            <div>
+              <strong>REFERENCE:</strong>
+              &#160;
+              <span t-field="o.sale_id.client_order_ref" />
+            </div>
+          </div>
+          <div class="col-6" style="border:1px solid black;padding:2px;">
+            <div style="border:1px solid black;">
+              <strong>CARRIER:</strong>&#160;
+              <span t-field="o.carrier_contact_id.name" />/<span
+              t-field="o.carrier_contact_id.vat"
+            />
+            </div>
+            <div>
+              <div>
+                <strong>LOADER:</strong>
+              </div>
+              <div>
+                <span t-field="o.partner_id.name" />
+              </div>
+              <div>
+                <span t-field="o.partner_id.street" />
+              </div>
+              <div>
+                <span t-field="o.partner_id.zip" />
+                <span t-field="o.partner_id.state_id" />
+              </div>
+            </div>
+            <div style="border:1px solid black;">
+              <div>
+                <strong>Goods Origin and Destination:</strong>
+              </div>
+              <div>
+                <strong>Origin:</strong>
+                <span t-field="origin_partner.name" />
+              </div>
+              <div>
+                <strong>Destination:</strong>
+                <span t-field="destination_partner.name" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <br />
+        <br />
+        <div class="row">
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th class="text-center">MATERIAL</th>
+                <th class="text-center">GROSS</th>
+                <th class="text-center">TARE</th>
+                <th class="text-center">NET</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr t-foreach="moves" t-as="move">
+                <td class="text-center">
+                  <span
+                    t-if="move.sale_line_id.name != move.product_id.display_name"
+                    t-field="move.sale_line_id.name"
+                  />
+                  <span t-else="" t-field="move.product_id.name" />
+                </td>
+                <td class="text-center">
+                  <span
+                    t-if="move.gross_weight"
+                    t-field="move.gross_weight"
+                    t-options="{'widget': 'float', 'precision': 1}"
+                  />
+                </td>
+                <td class="text-center">
+                  <span
+                    t-if="move.tare"
+                    t-field="move.tare"
+                    t-options="{'widget': 'float', 'precision': 1}"
+                  />
+                </td>
+                <td class="text-center">
+                  <span
+                    t-field="move.quantity"
+                    t-options="{'widget': 'float', 'precision': 1}"
+                  />
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td />
+                <td />
+                <td class="text-center">
+                  <strong>TOTAL:</strong>
+                </td>
+                <td class="text-center">
+                  <span
+                    t-out="sum(moves.mapped('quantity'))"
+                    t-options="{'widget': 'float', 'precision': 1}"
+                  />
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <br />
+        <div class="row">
+          <div class="col-6">
+            <strong>NOTES</strong>
+          </div>
+        </div>
+        <div class="row" style="border:1px solid black;padding:2px;">
+          <span t-field="o.note" />
+          <br />
+        </div>
+      </div>
+    </t>
+  </template>
+
+  <template id="report_weighing_ticket">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t
+          t-call="stock_picking_weighing_report.report_weighing_ticket_document"
+          t-lang="o.partner_id.lang"
+        />
+      </t>
+    </t>
+  </template>
+</odoo>
