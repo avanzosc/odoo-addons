@@ -1,8 +1,6 @@
 # Copyright 2026 Lucía Echeverría - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-from psycopg2.errors import UniqueViolation
-
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -116,7 +114,7 @@ class TestProductCodeSegments(TransactionCase):
         self.assertEqual(first.sequence_id.padding, 3)
         self.assertFalse(first.sequence_id.use_date_range)
 
-        with self.assertRaises(UniqueViolation), self.env.cr.savepoint():
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
             self.code_model.create(dict(vals))
 
     def test_code_create_computes_name_even_when_supplied(self):
@@ -140,6 +138,36 @@ class TestProductCodeSegments(TransactionCase):
         )
         self.season.code = "2"
         self.assertEqual(code.name, "07FA05002")
+        self.assertEqual(code.sequence_id.prefix, "07FA05002")
+        self.assertEqual(code.sequence_id.name, "07FA05002")
+        self.assertTrue(code.sequence_id.next_by_id().startswith("07FA05002"))
+
+    def test_custom_sequence_prefix_is_kept_when_name_changes(self):
+        sequence = self.env["ir.sequence"].create(
+            {"name": "Custom sequence", "code": "product.product", "prefix": "X"}
+        )
+        code = self.code_model.create(
+            {"sequence_id": sequence.id, "brand_id": self.brand.id}
+        )
+        self.brand.code = "8"
+        self.assertEqual(code.name, "080000000")
+        self.assertEqual(sequence.prefix, "X")
+        self.assertEqual(sequence.name, "Custom sequence")
+
+    def test_segment_code_change_that_clashes_is_rejected(self):
+        vals = {
+            "family_id": self.family.id,
+            "sub_family_id": self.subfamily.id,
+            "season_id": self.season.id,
+        }
+        other_brand = self.env["product.brand"].create(
+            {"name": "Other brand", "code": "08"}
+        )
+        self.code_model.create(dict(vals, brand_id=self.brand.id))
+        self.code_model.create(dict(vals, brand_id=other_brand.id))
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            other_brand.code = "07"
+            self.env.flush_all()
 
     def test_duplicate_prefix_from_other_segments_is_rejected(self):
         self.code_model.create(
@@ -158,7 +186,7 @@ class TestProductCodeSegments(TransactionCase):
             {"name": "Other subfamily", "code": "05"}
         )
         season = self.env["seasonality"].create({"name": "Other season", "code": "001"})
-        with self.assertRaises(UniqueViolation), self.env.cr.savepoint():
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
             self.code_model.create(
                 {
                     "brand_id": brand.id,

@@ -1,17 +1,16 @@
 # Copyright 2026 Lucía Echeverría - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ProductCode(models.Model):
     _name = "product.code"
     _description = "Product Reference Coding"
-    _order = "name"
 
     name = fields.Char(
-        compute="_compute_name",
-        store=True,
+        related="sequence_id.name",
         copy=False,
     )
     brand_id = fields.Many2one(comodel_name="product.brand")
@@ -30,7 +29,7 @@ class ProductCode(models.Model):
     _sql_constraints = [
         (
             "name_uniq",
-            "UNIQUE (name)",
+            "UNIQUE (brand_id, family_id, subfamily_id, season_id)",
             "The product code prefix must be unique.",
         ),
     ]
@@ -45,6 +44,59 @@ class ProductCode(models.Model):
         for code in self:
             code.name = self._build_prefix(
                 code.brand_id, code.family_id, code.sub_family_id, code.season_id
+            )
+            code._sync_sequence_prefix()
+
+    def _sync_sequence_prefix(self):
+        """Keep the sequence prefix in step with the code name, so that new
+        references use the current segment codes. Only sequences built by
+        this module (named after their prefix) are changed: the others
+        were set up by hand."""
+        self.ensure_one()
+        sequence = self.sequence_id
+        if (
+            sequence
+            and self.name
+            and sequence.prefix
+            and sequence.prefix == sequence.name
+            and sequence.prefix != self.name
+        ):
+            sequence.sudo().write({"name": self.name, "prefix": self.name})
+
+    @api.constrains("name")
+    def _check_name_unique(self):
+        """Raise a readable error before the UNIQUE(name) SQL constraint
+        does, for instance when a segment code change makes two codes
+        build the same prefix. The query does not flush, so it compares
+        the new names with the stored names of the other codes."""
+        names = {}
+        for code in self:
+            if code.name in names:
+                raise ValidationError(
+                    _(
+                        "The product code prefix %(name)s would be used "
+                        "twice. Change the brand, family, subfamily or "
+                        "season codes so that each combination builds a "
+                        "different prefix.",
+                        name=code.name,
+                    )
+                )
+            names[code.name] = code.id
+        if not names:
+            return
+        self.env.cr.execute(
+            "SELECT name FROM product_code WHERE name IN %s AND id NOT IN %s",
+            (tuple(names), tuple(self.ids) or (0,)),
+        )
+        taken = [row[0] for row in self.env.cr.fetchall()]
+        if taken:
+            raise ValidationError(
+                _(
+                    "The product code prefix %(name)s already exists. Change "
+                    "the brand, family, subfamily or season codes so that "
+                    "each combination builds a different prefix.",
+                    name=taken[0],
+                )
             )
 
     @api.depends("sequence_id.use_date_range", "sequence_id.number_next_actual")
