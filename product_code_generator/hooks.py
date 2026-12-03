@@ -3,13 +3,14 @@
 
 import logging
 
-from openupgradelib import openupgrade
-
 _logger = logging.getLogger(__name__)
 
 
 def pre_init_hook(env):
+    from openupgradelib import openupgrade
+
     cr = env.cr
+
     _migrate_legacy_seasons(cr, openupgrade)
 
 
