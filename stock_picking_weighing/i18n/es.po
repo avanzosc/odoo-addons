@@ -16,16 +16,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: stock_picking_weighing
-#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_move__gross_weight
-msgid "Gross Weight"
-msgstr "Peso bruto"
-
-#. module: stock_picking_weighing
-#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__initial_gross_weight
-msgid "Initial Gross Weight"
-msgstr "Peso bruto inicial"
-
-#. module: stock_picking_weighing
 #: model:ir.model,name:stock_picking_weighing.model_stock_move
 msgid "Stock Move"
 msgstr "Movimiento de stock"
@@ -38,10 +28,57 @@ msgstr "Tara"
 #. module: stock_picking_weighing
 #. odoo-python
 #: code:addons/stock_picking_weighing/models/stock_move.py:0
-msgid "The tare weight cannot exceed the gross weight."
-msgstr "La tara no puede superar el peso bruto."
+msgid "The tare weight cannot exceed the DeCA weight."
+msgstr "La tara no puede superar el peso DECA."
 
 #. module: stock_picking_weighing
 #: model:ir.model,name:stock_picking_weighing.model_stock_picking
 msgid "Transfer"
 msgstr "Traslado"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_end_date
+msgid "End Date"
+msgstr "Fecha fin"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_end_hour
+msgid "End Hour"
+msgstr "Hora fin"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_start_date
+msgid "Start Date"
+msgstr "Fecha inicio"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_start_hour
+msgid "Start Hour"
+msgstr "Hora inicio"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_move__weighing_discount
+msgid "Discount"
+msgstr "Descuento"
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,help:stock_picking_weighing.field_stock_move__weighing_discount
+msgid "Weight discounted from the quantity. It must be lower than the tare."
+msgstr "Peso que se descuenta de la cantidad. Tiene que ser menor que la tara."
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_all_picked
+msgid "All Operations Picked"
+msgstr "Todas las operaciones recolectadas"
+
+#. module: stock_picking_weighing
+#. odoo-python
+#: code:addons/stock_picking_weighing/models/stock_move.py:0
+msgid "The discount cannot be negative."
+msgstr "El descuento no puede ser negativo."
+
+#. module: stock_picking_weighing
+#. odoo-python
+#: code:addons/stock_picking_weighing/models/stock_move.py:0
+msgid "The discount of %(product)s must be lower than the tare: enter the tare first."
+msgstr "El descuento de %(product)s tiene que ser menor que la tara: mete primero la tara."
