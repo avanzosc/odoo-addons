@@ -17,7 +17,9 @@ exist yet always creates it.
 With this module:
 
 * The "Import Lots" button is always available, regardless of whether the
-  operation type allows creating new lots/serial numbers. The "Generate
+  operation type allows creating new lots/serial numbers, also on moves
+  that come from a return (e.g. a receipt created by returning a purchase
+  return), where standard Odoo hides it. The "Generate
   Serial Numbers" button keeps the standard behavior and only shows up when
   new lots/serial numbers can be created.
 * When the operation type does **not** allow creating new lots/serial
