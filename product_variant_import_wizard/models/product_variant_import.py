@@ -587,7 +587,7 @@ class ProductImportLine(models.Model):
         copy=False,
     )
     attribute_ids = fields.Many2many(
-        string="Atrributes",
+        string="Attributes",
         comodel_name="product.attribute.value",
         relation="rel_import_line_attribute",
         column1="import_line_id",
