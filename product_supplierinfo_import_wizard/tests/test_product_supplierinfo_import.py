@@ -114,7 +114,7 @@ class TestProductSupplierinfoImport(TransactionCase):
         self.assertEqual(result["supplier_name"], "Test Supplier")
         self.assertEqual(result["supplier_product_name"], "Vendor Name")
         self.assertEqual(result["supplier_product_code"], "VENDOR001")
-        self.assertEqual(result["sequence"], "5")
+        self.assertEqual(result["sequence"], 5)
         self.assertEqual(result["currency_code"], "USD")
         self.assertEqual(result["min_qty"], 2)
         self.assertEqual(result["price"], 25.50)
@@ -177,6 +177,75 @@ class TestProductSupplierinfoImport(TransactionCase):
         }
         result = wizard._get_line_values(row_values=row_values)
         self.assertEqual(result["product_barcode"], "1234567890123")
+
+    def test_get_line_values_decimal_comma(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test",
+            "Vendor": "Supplier",
+            "Price": "12,50",
+            "Quantity": "1.234,5",
+            "Delivery Lead Time": "3,0",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertEqual(result["price"], 12.5)
+        self.assertEqual(result["min_qty"], 1234.5)
+        self.assertEqual(result["delay"], 3)
+        self.assertEqual(result["state"], "2validate")
+
+    def test_get_line_values_thousands_separator(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test",
+            "Vendor": "Supplier",
+            "Price": "1,234.50",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertEqual(result["price"], 1234.5)
+
+    def test_get_line_values_invalid_number(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test",
+            "Vendor": "Supplier",
+            "Price": "abc",
+            "Sequence": "1.5",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertNotIn("price", result)
+        self.assertNotIn("sequence", result)
+        self.assertEqual(result["state"], "error")
+        self.assertIn("abc", result["log_info"])
+        self.assertIn("1.5", result["log_info"])
+
+    def test_get_line_values_sequence(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test",
+            "Vendor": "Supplier",
+            "Sequence": "2.0",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertEqual(result["sequence"], 2)
+        del row_values["Sequence"]
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertNotIn("sequence", result)
+        self.assertNotIn("min_qty", result)
+
+    def test_import_csv_no_sequence_uses_default(self):
+        rows = [
+            {
+                "Vendor": "Test Supplier",
+                "Product Template": "Test Product",
+                "Price": "15.00",
+            },
+        ]
+        wizard = self._create_wizard_with_csv(
+            rows, fieldnames=["Vendor", "Product Template", "Price"]
+        )
+        wizard.action_import_file()
+        default = self.env["product.supplierinfo"].default_get(["sequence"])
+        self.assertEqual(wizard.import_line_ids.sequence, default.get("sequence"))
 
     def test_compute_supplierinfo_count(self):
         line1, wizard = self._create_line()
@@ -512,6 +581,75 @@ class TestProductSupplierinfoImport(TransactionCase):
         product, log_info = line._check_product()
         self.assertEqual(product, self.product_template)
         self.assertFalse(log_info)
+
+    def _create_template_with_variants(self):
+        attribute = self.env["product.attribute"].create(
+            {
+                "name": "Color",
+                "value_ids": [(0, 0, {"name": "Red"}), (0, 0, {"name": "Blue"})],
+            }
+        )
+        template = self.env["product.template"].create(
+            {
+                "name": "Shirt",
+                "attribute_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "attribute_id": attribute.id,
+                            "value_ids": [(6, 0, attribute.value_ids.ids)],
+                        },
+                    )
+                ],
+            }
+        )
+        red, blue = template.product_variant_ids
+        red.write({"barcode": "SHIRTRED", "default_code": "SHIRT-R"})
+        blue.write({"barcode": "SHIRTBLUE", "default_code": "SHIRT-B"})
+        return template, red, blue
+
+    def test_action_validate_variant_by_barcode(self):
+        template, _red, blue = self._create_template_with_variants()
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_code": False,
+                "product_name": "Shirt",
+                "product_barcode": "SHIRTBLUE",
+            }
+        )
+        result = line._action_validate()
+        self.assertEqual(result["state"], "pass")
+        self.assertEqual(result["product_tmpl_id"], template.id)
+        self.assertEqual(result["product_id"], blue.id)
+        self.assertEqual(result["product_code"], "SHIRT-B")
+
+    def test_action_validate_variant_by_code(self):
+        template, red, _blue = self._create_template_with_variants()
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_code": "SHIRT-R",
+                "product_name": "Shirt",
+            }
+        )
+        result = line._action_validate()
+        self.assertEqual(result["product_tmpl_id"], template.id)
+        self.assertEqual(result["product_id"], red.id)
+
+    def test_action_validate_template_by_name_has_no_variant(self):
+        template, _red, _blue = self._create_template_with_variants()
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_code": False,
+                "product_name": "Shirt",
+            }
+        )
+        result = line._action_validate()
+        self.assertEqual(result["product_tmpl_id"], template.id)
+        self.assertFalse(result["product_id"])
 
     def test_check_product_found_by_name(self):
         line, _wizard = self._create_line(

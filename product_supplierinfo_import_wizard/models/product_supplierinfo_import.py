@@ -8,7 +8,6 @@ from odoo.osv import expression
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.base_import_wizard.models.base_import import (
-    check_number,
     convert2date,
     convert2str,
 )
@@ -58,6 +57,43 @@ class ProductSupplierinfoImport(models.Model):
             return False
         return date_value.date()
 
+    def _convert_row_number(self, value, column_name, log_infos, integer=False):
+        """Read a numeric cell, accepting a decimal comma ("12,50") and
+        thousands separators ("1.234,50" or "1,234.50"). Return None for an
+        empty cell, so the field default applies, and log unreadable values."""
+        if value is None or value is False or value == "":
+            return None
+        if isinstance(value, int | float):
+            number = value
+        else:
+            text = str(value).strip().replace(" ", "")
+            if not text:
+                return None
+            if "," in text and "." in text:
+                if text.rfind(",") > text.rfind("."):
+                    text = text.replace(".", "").replace(",", ".")
+                else:
+                    text = text.replace(",", "")
+            else:
+                text = text.replace(",", ".")
+            try:
+                number = float(text)
+            except ValueError:
+                log_infos.append(
+                    _("%(column)s: could not read number '%(value)s'.")
+                    % {"column": column_name, "value": value}
+                )
+                return None
+        if integer:
+            if number != int(number):
+                log_infos.append(
+                    _("%(column)s: '%(value)s' is not a whole number.")
+                    % {"column": column_name, "value": value}
+                )
+                return None
+            return int(number)
+        return number
+
     def _get_line_values(self, row_values=False, datemode=False):
         self.ensure_one()
         values = super()._get_line_values(row_values=row_values, datemode=datemode)
@@ -90,11 +126,11 @@ class ProductSupplierinfoImport(models.Model):
             )
             date_end = self._get_row_value(row_values, _("End Date"), "End Date", False)
 
-            sequence = self._get_row_value(row_values, _("Sequence"), "Sequence", "")
+            sequence = self._get_row_value(row_values, _("Sequence"), "Sequence", False)
             currency_code = self._get_row_value(
                 row_values, _("Currency"), "Currency", ""
             )
-            min_qty = self._get_row_value(row_values, _("Quantity"), "Quantity", 0.0)
+            min_qty = self._get_row_value(row_values, _("Quantity"), "Quantity", False)
             price = self._get_row_value(row_values, _("Price"), "Price", False)
             delay = self._get_row_value(
                 row_values, _("Delivery Lead Time"), "Delivery Lead Time", False
@@ -104,13 +140,11 @@ class ProductSupplierinfoImport(models.Model):
                     "product_code": convert2str(product_code),
                     "product_name": product_name or convert2str(product_code),
                     "product_barcode": convert2str(product_barcode),
-                    "sequence": sequence,
                     "supplier_name": convert2str(supplier_name),
                     "supplier_product_name": convert2str(supplier_product_name),
                     "supplier_product_code": convert2str(supplier_product_code),
                     "currency_code": convert2str(currency_code)
                     or self.company_id.currency_id.name,
-                    "min_qty": check_number(min_qty),
                     "date_start": self._convert_row_date(
                         date_start, _("Start Date"), log_infos, datemode=datemode
                     ),
@@ -119,18 +153,18 @@ class ProductSupplierinfoImport(models.Model):
                     ),
                 }
             )
-            if price:
-                values.update(
-                    {
-                        "price": check_number(price),
-                    }
+            numbers = {
+                "sequence": (sequence, _("Sequence"), True),
+                "min_qty": (min_qty, _("Quantity"), False),
+                "price": (price, _("Price"), False),
+                "delay": (delay, _("Delivery Lead Time"), True),
+            }
+            for field_name, (value, column_name, integer) in numbers.items():
+                number = self._convert_row_number(
+                    value, column_name, log_infos, integer=integer
                 )
-            if delay:
-                values.update(
-                    {
-                        "delay": check_number(delay),
-                    }
-                )
+                if number is not None:
+                    values[field_name] = number
             if not product_name:
                 log_infos.append(_("Product Code added as Product Name"))
             values.update(
@@ -405,6 +439,28 @@ class ProductSupplierinfoImportLine(models.Model):
             log_info = _("More than one product already exist.")
         return templates[:1], log_info
 
+    def _check_product_variant(self, template):
+        """Return the variant the line points to by barcode or internal
+        reference, or an empty recordset to apply the price to all variants."""
+        self.ensure_one()
+        variants = template.product_variant_ids
+        if self.product_id and self.product_id in variants:
+            return self.product_id
+        product_obj = self.env["product.product"]
+        if len(variants) < 2:
+            return product_obj
+        product_code = (self.product_code or "").strip()
+        for field_name, value in (
+            ("barcode", self.product_barcode),
+            ("default_code", product_code),
+        ):
+            matches = variants.filtered(
+                lambda v, f=field_name, val=value: val and v[f] == val
+            )
+            if len(matches) == 1:
+                return matches
+        return product_obj
+
     def _check_currency(self):
         self.ensure_one()
         log_info = ""
@@ -430,6 +486,7 @@ class ProductSupplierinfoImportLine(models.Model):
         product, log_info_product = self._check_product()
         if log_info_product:
             log_infos.append(log_info_product)
+        variant = self._check_product_variant(product)
         currency, log_info_currency = self._check_currency()
         if log_info_currency:
             log_infos.append(log_info_currency)
@@ -439,8 +496,9 @@ class ProductSupplierinfoImportLine(models.Model):
             {
                 "supplier_id": supplier and supplier.id,
                 "product_tmpl_id": product and product.id,
-                "product_code": product.default_code or self.product_code,
-                "product_barcode": product.barcode or self.product_barcode,
+                "product_id": variant.id,
+                "product_code": (variant or product).default_code or self.product_code,
+                "product_barcode": (variant or product).barcode or self.product_barcode,
                 "currency_id": currency and currency.id,
                 "log_info": "\n".join(log_infos),
                 "state": state,
