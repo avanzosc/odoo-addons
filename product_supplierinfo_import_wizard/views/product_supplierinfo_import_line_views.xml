@@ -9,11 +9,6 @@
         <filter name="errored" string="Error" domain="[('state', '=', 'error')]" />
         <separator />
         <filter
-          string="To Update"
-          name="2update"
-          domain="[('action', '=', 'update')]"
-        />
-        <filter
           string="To Create"
           name="2create"
           domain="[('action', '=', 'create')]"
@@ -128,8 +123,7 @@
         <field
           name="action"
           decoration-muted="action == 'nothing'"
-          decoration-success="action == 'install'"
-          decoration-info="action == 'update'"
+          decoration-success="action == 'create'"
           readonly="state == 'done'"
         />
         <field name="sequence" />
@@ -151,6 +145,7 @@
         <field name="supplier_product_name" />
         <field name="min_qty" />
         <field name="price" string="Price" />
+        <field name="discount" optional="show" />
         <field name="currency_code" />
         <field
           name="currency_id"
@@ -159,6 +154,7 @@
         />
         <field name="date_start" />
         <field name="date_end" />
+        <field name="delay" optional="show" />
         <field
           name="state"
           readonly="1"
@@ -181,7 +177,7 @@
           type="object"
           title="Process"
           icon="fa-check"
-          invisible="state not in ('pass')"
+          invisible="state != 'pass'"
         />
       </list>
     </field>

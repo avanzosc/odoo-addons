@@ -48,6 +48,7 @@ class TestProductSupplierinfoImport(TransactionCase):
                 "Start Date",
                 "End Date",
                 "Price",
+                "Discount",
                 "Delivery Lead Time",
             ]
         output = StringIO()
@@ -371,11 +372,13 @@ class TestProductSupplierinfoImport(TransactionCase):
                 "Start Date": "2024-01-01",
                 "End Date": "2024-12-31",
                 "Price": "15.00",
+                "Discount": "12,5",
                 "Delivery Lead Time": "7",
             },
         ]
         wizard = self._create_wizard_with_csv(rows)
         wizard.action_import_file()
+        self.assertEqual(wizard.import_line_ids.discount, 12.5)
         wizard.action_validate()
         line = wizard.import_line_ids[0]
         self.assertEqual(line.state, "pass")
@@ -391,6 +394,7 @@ class TestProductSupplierinfoImport(TransactionCase):
         self.assertEqual(supplierinfo.product_tmpl_id, self.product_template)
         self.assertEqual(supplierinfo.min_qty, 1)
         self.assertEqual(supplierinfo.price, 15.0)
+        self.assertEqual(supplierinfo.discount, 12.5)
         self.assertEqual(supplierinfo.currency_id, self.currency_usd)
         self.assertEqual(supplierinfo.delay, 7)
 

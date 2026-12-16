@@ -132,6 +132,7 @@ class ProductSupplierinfoImport(models.Model):
             )
             min_qty = self._get_row_value(row_values, _("Quantity"), "Quantity", False)
             price = self._get_row_value(row_values, _("Price"), "Price", False)
+            discount = self._get_row_value(row_values, _("Discount"), "Discount", False)
             delay = self._get_row_value(
                 row_values, _("Delivery Lead Time"), "Delivery Lead Time", False
             )
@@ -157,6 +158,7 @@ class ProductSupplierinfoImport(models.Model):
                 "sequence": (sequence, _("Sequence"), True),
                 "min_qty": (min_qty, _("Quantity"), False),
                 "price": (price, _("Price"), False),
+                "discount": (discount, _("Discount"), False),
                 "delay": (delay, _("Delivery Lead Time"), True),
             }
             for field_name, (value, column_name, integer) in numbers.items():
