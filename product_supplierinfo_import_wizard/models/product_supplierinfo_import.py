@@ -299,17 +299,25 @@ class ProductSupplierinfoImportLine(models.Model):
     @api.onchange("product_tmpl_id")
     def onchange_product_tmpl_id(self):
         for record in self:
-            record.product_name = record.product_tmpl_id.name
-            record.product_code = record.product_tmpl_id.default_code
-            record.product_barcode = record.product_tmpl_id.barcode
+            template = record.product_tmpl_id
+            if record.product_id and record.product_id.product_tmpl_id != template:
+                record.product_id = False
+            record._update_product_fields(template)
 
     @api.onchange("product_id")
     def onchange_product_id(self):
         for record in self:
-            record.product_tmpl_id = record.product_id.product_tmpl_id
-            record.product_name = record.product_id.name
-            record.product_code = record.product_id.default_code
-            record.product_barcode = record.product_id.barcode
+            if record.product_id:
+                record.product_tmpl_id = record.product_id.product_tmpl_id
+            record._update_product_fields(record.product_id)
+
+    def _update_product_fields(self, product):
+        """Copy name, internal reference and barcode from a template or
+        variant, keeping the imported values the product does not have."""
+        self.ensure_one()
+        self.product_name = product.name or self.product_name
+        self.product_code = product.default_code or self.product_code
+        self.product_barcode = product.barcode or self.product_barcode
 
     @api.onchange("supplier_id")
     def onchange_supplier_id(self):
@@ -360,12 +368,24 @@ class ProductSupplierinfoImportLine(models.Model):
     def _check_product(self):
         self.ensure_one()
         log_info = ""
+        if self.product_tmpl_id and self.product_tmpl_id.exists():
+            return self.product_tmpl_id, log_info
+        products = self._search_products()
+        templates = products.product_tmpl_id
+        if not products:
+            log_info = _("No product found.")
+        elif len(templates) > 1:
+            templates = self.env["product.template"].browse()
+            log_info = _("More than one product already exist.")
+        return templates[:1], log_info
+
+    def _search_products(self):
+        """Return the variants that match the line's barcode, internal
+        reference or name, tried in that order."""
+        self.ensure_one()
         product_obj = self.env["product.product"].with_company(
             self.import_id.company_id.id
         )
-        if self.product_tmpl_id and self.product_tmpl_id.exists():
-            return self.product_tmpl_id, log_info
-
         product_name = (self.product_name or "").strip()
         product_code = (self.product_code or "").strip()
         name_match = re.search(r"\[(.*?)\]", product_name)
@@ -397,35 +417,20 @@ class ProductSupplierinfoImportLine(models.Model):
                 lambda p: (p.name or "").strip().lower() == product_name.lower()
             )
             products = matching_products or products
-        templates = products.product_tmpl_id
-        if not products:
-            log_info = _("No product found.")
-        elif len(templates) > 1:
-            templates = self.env["product.template"].browse()
-            log_info = _("More than one product already exist.")
-        return templates[:1], log_info
+        return products
 
     def _check_product_variant(self, template):
-        """Return the variant the line points to by barcode or internal
-        reference, or an empty recordset to apply the price to all variants."""
+        """Return the variant of the template the line points to when a
+        single one is found, or an empty recordset to apply the price to all
+        variants."""
         self.ensure_one()
         variants = template.product_variant_ids
         if self.product_id and self.product_id in variants:
             return self.product_id
-        product_obj = self.env["product.product"]
-        if len(variants) < 2:
-            return product_obj
-        product_code = (self.product_code or "").strip()
-        for field_name, value in (
-            ("barcode", self.product_barcode),
-            ("default_code", product_code),
-        ):
-            matches = variants.filtered(
-                lambda v, f=field_name, val=value: val and v[f] == val
-            )
-            if len(matches) == 1:
-                return matches
-        return product_obj
+        matches = self._search_products() & variants
+        if not matches:
+            matches = variants
+        return matches if len(matches) == 1 else self.env["product.product"]
 
     def _check_currency(self):
         self.ensure_one()
