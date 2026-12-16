@@ -39,6 +39,10 @@ jobs:
           POSTGRES_DB: odoo
         ports:
           - 5432:5432
+    defaults:
+      run:
+        # The container default shell is sh (dash), without pipefail.
+        shell: bash
     env:
       AVANZOSC_REPOS: "sale-addons mrp-addons crm-addons hr-addons project-addons"
       EXTRA_ADDONS_DIR: /tmp/avanzosc
