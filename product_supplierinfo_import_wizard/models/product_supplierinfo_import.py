@@ -108,7 +108,8 @@ class ProductSupplierinfoImport(models.Model):
                     "supplier_name": convert2str(supplier_name),
                     "supplier_product_name": convert2str(supplier_product_name),
                     "supplier_product_code": convert2str(supplier_product_code),
-                    "currency_code": currency_code,
+                    "currency_code": convert2str(currency_code)
+                    or self.company_id.currency_id.name,
                     "min_qty": check_number(min_qty),
                     "date_start": self._convert_row_date(
                         date_start, _("Start Date"), log_infos, datemode=datemode
@@ -436,8 +437,8 @@ class ProductSupplierinfoImportLine(models.Model):
             {
                 "supplier_id": supplier and supplier.id,
                 "product_tmpl_id": product and product.id,
-                "product_code": product and product.default_code,
-                "product_barcode": product and product.barcode,
+                "product_code": product.default_code or self.product_code,
+                "product_barcode": product.barcode or self.product_barcode,
                 "currency_id": currency and currency.id,
                 "log_info": "\n".join(log_infos),
                 "state": state,
@@ -448,6 +449,8 @@ class ProductSupplierinfoImportLine(models.Model):
 
     def _action_process(self):
         update_values = super()._action_process()
+        if self.action != "create":
+            return update_values
         supplierinfo = self.env["product.supplierinfo"].create(
             self._product_supplierinfo_values()
         )

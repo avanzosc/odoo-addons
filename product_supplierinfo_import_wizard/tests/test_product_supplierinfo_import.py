@@ -633,6 +633,7 @@ class TestProductSupplierinfoImport(TransactionCase):
                 "min_qty": 2.0,
                 "delay": 3,
                 "sequence": 5,
+                "action": "create",
             }
         )
         result = line._action_process()
@@ -650,6 +651,48 @@ class TestProductSupplierinfoImport(TransactionCase):
         self.assertEqual(supplierinfo.min_qty, 2.0)
         self.assertEqual(supplierinfo.delay, 3)
         self.assertEqual(supplierinfo.sequence, 5)
+
+    def test_action_process_nothing(self):
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_tmpl_id": self.product_template.id,
+                "currency_id": self.currency_usd.id,
+                "state": "pass",
+                "action": "nothing",
+            }
+        )
+        supplierinfo_count = self.env["product.supplierinfo"].search_count([])
+        result = line._action_process()
+        self.assertEqual(result["state"], "done")
+        self.assertNotIn("product_supplierinfo_id", result)
+        self.assertEqual(
+            self.env["product.supplierinfo"].search_count([]), supplierinfo_count
+        )
+
+    def test_action_validate_keeps_imported_codes(self):
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_code": "NONEXIST",
+                "product_barcode": "0000000000000",
+                "product_name": "Non Existent Product Name",
+            }
+        )
+        result = line._action_validate()
+        self.assertEqual(result["state"], "error")
+        self.assertEqual(result["product_code"], "NONEXIST")
+        self.assertEqual(result["product_barcode"], "0000000000000")
+
+    def test_get_line_values_no_currency_column(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test Product",
+            "Vendor": "Test Supplier",
+            "Price": "10",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertEqual(result["currency_code"], wizard.company_id.currency_id.name)
 
     def test_product_supplierinfo_values(self):
         line, _wizard = self._create_line(
