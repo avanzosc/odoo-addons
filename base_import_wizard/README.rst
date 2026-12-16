@@ -90,8 +90,19 @@ Supported files
 
 * **CSV**: encoded in UTF-8, with or without BOM. The first row must be the
   header.
-* **XLS / XLSX**: read with ``xlrd``. The first row of each sheet must be the
-  header. Empty sheets are skipped.
+* **XLS**: read with ``xlrd``. **XLSX**: read with ``openpyxl``. The first row
+  of each sheet must be the header. Empty sheets are skipped. Formulas are
+  read as their last calculated value.
+
+XLSX values are converted to the same format ``xlrd`` returns for XLS files,
+so every wizard receives the same values whatever the file type:
+
+* empty cells are ``""`` (not ``None``),
+* numbers are ``float`` (``5`` is read as ``5.0``),
+* dates and times are Excel serial numbers in the 1900 date system, so they
+  can be converted with ``convert2date(value)`` or
+  ``xlrd.xldate.xldate_as_datetime(value, 0)``. Workbooks using the 1904 date
+  system are converted too.
 
 Development
 ===========
@@ -257,7 +268,10 @@ Functions in ``odoo.addons.base_import_wizard.models.base_import``:
 * ``convert2bool(value, default=False)``: ``0``, ``false``, ``f``, ``no`` and
   ``n`` are considered ``False``; empty values return ``default``.
 * ``convert2date(value, datemode=0, timezone_name="UTC")``: converts an Excel
-  date or text into a ``datetime`` in UTC.
+  date, a text, a ``date`` or a ``datetime`` into a ``datetime`` in UTC.
+  Returns ``False`` if the value cannot be read.
+* ``convert2xlrd(value)``: converts a value read with ``openpyxl`` into the
+  value ``xlrd`` would return (used internally to read XLSX files).
 * ``check_number(value)``: returns the value as ``int`` or ``float``, or
   ``False`` if it is not a number.
 
@@ -266,8 +280,6 @@ Known issues / Roadmap
 
 * Only UTF-8 CSV files are supported. Files with other encodings (e.g.
   Latin-1) are reported as an unsupported file format.
-* XLSX files are read with ``xlrd``, which only supports them up to version
-  1.2.0. With ``xlrd`` 2.0 or later only XLS files can be imported.
 * Rows where all the cells are empty are passed to ``_get_line_values``; each
   wizard must skip them by returning a falsy value.
 

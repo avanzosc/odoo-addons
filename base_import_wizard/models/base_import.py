@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 import base64
+import datetime
 import logging
 import os
 import threading
@@ -23,13 +24,14 @@ except ImportError:
 
 try:
     import xlrd
-
-    try:
-        from xlrd import xlsx
-    except ImportError:
-        xlsx = None
 except ImportError:
-    xlrd = xlsx = None
+    xlrd = None
+
+try:
+    import openpyxl
+    from openpyxl.utils.datetime import to_excel
+except ImportError:
+    openpyxl = to_excel = None
 
 IMPORT_STATUS = [
     ("draft", "Draft"),
@@ -44,8 +46,8 @@ FILE_TYPE_DICT = {
     "application/vnd.ms-excel": ("xls", xlrd, "xlrd"),
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (
         "xlsx",
-        xlsx,
-        "xlrd >= 1.0.0",
+        openpyxl,
+        "openpyxl",
     ),
 }
 EXTENSIONS = {
@@ -86,14 +88,42 @@ def convert2bool(value, default=False):
     return bool(value)
 
 
+def convert2xlrd(value):
+    """Convert a cell value read with openpyxl into the value xlrd would
+    return, so wizards work the same with XLS and XLSX files:
+      - empty cells: "" instead of None
+      - numbers: float
+      - dates and times: Excel serial number (always 1900 date system, so
+        datemode is 0)
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(
+        value,
+        datetime.datetime | datetime.date | datetime.time | datetime.timedelta,
+    ):
+        return float(to_excel(value))
+    return value
+
+
 def convert2date(value, datemode=0, timezone_name="UTC"):
-    try:
-        date_value = xlrd.xldate.xldate_as_datetime(value, datemode)
-    except TypeError:
+    if isinstance(value, datetime.datetime):
+        date_value = value
+    elif isinstance(value, datetime.date):
+        date_value = datetime.datetime.combine(value, datetime.time())
+    else:
         try:
-            date_value = fields.Datetime.to_datetime(value)
-        except ValueError:
-            date_value = False
+            date_value = xlrd.xldate.xldate_as_datetime(value, datemode)
+        except (TypeError, AttributeError):
+            # not an Excel number (or xlrd not installed): try as text
+            try:
+                date_value = fields.Datetime.to_datetime(value)
+            except (TypeError, ValueError):
+                date_value = False
     if date_value and timezone_name:
         timezone = pytz.timezone(timezone_name)
         date_value = timezone.localize(date_value).astimezone(pytz.UTC)
@@ -331,8 +361,32 @@ class BaseImport(models.AbstractModel):
                     lines.append((0, 0, line_data))
         return lines
 
-    # use the same method for xlsx and xls files
-    _read_xlsx = _read_xls
+    def _read_xlsx(self):
+        lines = []
+        # data_only: read the value of formulas, not the formula itself
+        workbook = openpyxl.load_workbook(
+            BytesIO(base64.decodebytes(self.data)), read_only=True, data_only=True
+        )
+        try:
+            for sheet in workbook.worksheets:
+                rows = sheet.iter_rows(values_only=True)
+                header = next(rows, None)
+                if not header or all(cell in (None, "") for cell in header):
+                    continue
+                keys = [convert2xlrd(cell) for cell in header]
+                self._check_header(keys, sheet_name=sheet.title)
+                for row in rows:
+                    row_values = [convert2xlrd(cell) for cell in row]
+                    # pad short rows, xlrd always returns every column
+                    row_values += [""] * (len(keys) - len(row_values))
+                    values = dict(zip(keys, row_values, strict=False))
+                    # dates are converted with the 1900 date system
+                    line_data = self._get_line_values(values, datemode=0)
+                    if line_data:
+                        lines.append((0, 0, line_data))
+        finally:
+            workbook.close()
+        return lines
 
     def _read_file(
         self,
