@@ -8,7 +8,6 @@ from odoo.osv import expression
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.base_import_wizard.models.base_import import (
-    convert2date,
     convert2str,
 )
 
@@ -45,54 +44,18 @@ class ProductSupplierinfoImport(models.Model):
         )
         return default if value is None else value
 
-    def _convert_row_date(self, value, column_name, log_infos, datemode=False):
-        if not value:
-            return False
-        date_value = convert2date(value, datemode=datemode)
-        if not date_value:
-            log_infos.append(
-                _("%(column)s: could not read date '%(value)s'.")
-                % {"column": column_name, "value": value}
-            )
-            return False
-        return date_value.date()
-
-    def _convert_row_number(self, value, column_name, log_infos, integer=False):
-        """Read a numeric cell, accepting a decimal comma ("12,50") and
-        thousands separators ("1.234,50" or "1,234.50"). Return None for an
-        empty cell, so the field default applies, and log unreadable values."""
-        if value is None or value is False or value == "":
-            return None
-        if isinstance(value, int | float):
-            number = value
-        else:
-            text = str(value).strip().replace(" ", "")
-            if not text:
-                return None
-            if "," in text and "." in text:
-                if text.rfind(",") > text.rfind("."):
-                    text = text.replace(".", "").replace(",", ".")
-                else:
-                    text = text.replace(",", "")
-            else:
-                text = text.replace(",", ".")
-            try:
-                number = float(text)
-            except ValueError:
-                log_infos.append(
-                    _("%(column)s: could not read number '%(value)s'.")
-                    % {"column": column_name, "value": value}
-                )
-                return None
-        if integer:
-            if number != int(number):
-                log_infos.append(
-                    _("%(column)s: '%(value)s' is not a whole number.")
-                    % {"column": column_name, "value": value}
-                )
-                return None
-            return int(number)
-        return number
+    def _get_required_columns(self):
+        columns = super()._get_required_columns()
+        # The product is found by its name or its internal reference, in the
+        # user language or in English: one of them is enough
+        supplierinfo_columns = [
+            _("Product Template"),
+            "Product Template",
+            _("Internal Reference"),
+            "Internal Reference",
+        ]
+        columns.append(tuple(dict.fromkeys(supplierinfo_columns)))
+        return columns
 
     def _get_line_values(self, row_values=False, datemode=False):
         self.ensure_one()
@@ -107,6 +70,7 @@ class ProductSupplierinfoImport(models.Model):
             )
 
             if not product_name and not product_code:
+                # The header was checked in _check_header: the row is empty
                 return {}
 
             product_barcode = self._get_row_value(

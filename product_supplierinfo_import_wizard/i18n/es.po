@@ -6,15 +6,32 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 15:28+0000\n"
-"PO-Revision-Date: 2026-11-12 14:06+0000\n"
+"POT-Creation-Date: 2026-12-16 11:33+0000\n"
+"PO-Revision-Date: 2026-12-16 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: product_supplierinfo_import_wizard
+#. odoo-python
+#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
+msgid "%(column)s: '%(value)s' is not a whole number."
+msgstr ""
+
+#. module: product_supplierinfo_import_wizard
+#. odoo-python
+#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
+msgid "%(column)s: could not read date '%(value)s'."
+msgstr ""
+
+#. module: product_supplierinfo_import_wizard
+#. odoo-python
+#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
+msgid "%(column)s: could not read number '%(value)s'."
+msgstr ""
 
 #. module: product_supplierinfo_import_wizard
 #. odoo-python
@@ -84,8 +101,8 @@ msgstr ""
 msgid ""
 "<code>Vendor Product Name</code>: this will fill <b>Vendor Product Name.</b>"
 msgstr ""
-"<code>Nombre del producto del proveedor</code>: esto rellenará <b>Nombre del "
-"Producto del Proveedor.</b>"
+"<code>Nombre del producto del proveedor</code>: esto rellenará <b>Nombre del"
+" Producto del Proveedor.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
@@ -143,8 +160,8 @@ msgstr "Código de barras"
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid ""
-"Column names are matched first in your user language and then in Odoo's base "
-"language (English). These base column names are supported:"
+"Column names are matched first in your user language and then in Odoo's base"
+" language (English). These base column names are supported:"
 msgstr ""
 
 #. module: product_supplierinfo_import_wizard
@@ -189,6 +206,12 @@ msgstr "Moneda"
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__delay
 msgid "Delivery Lead Time"
 msgstr "Plazo de entrega"
+
+#. module: product_supplierinfo_import_wizard
+#. odoo-python
+#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
+msgid "Discount"
+msgstr ""
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__discount
@@ -304,6 +327,7 @@ msgstr "Si está marcado, los nuevos mensajes requieren su atención."
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,help:product_supplierinfo_import_wizard.field_product_supplierinfo_import__message_has_error
+#: model:ir.model.fields,help:product_supplierinfo_import_wizard.field_product_supplierinfo_import__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 
@@ -398,8 +422,8 @@ msgid ""
 "automatic computation of the purchase order planning."
 msgstr ""
 "Tiempo de entrega en días entre la confirmación del pedido de compra y la "
-"recepción de los productos en su almacén. Utilizado por el planificador para "
-"el cálculo automático de la planificación del pedido de compra."
+"recepción de los productos en su almacén. Utilizado por el planificador para"
+" el cálculo automático de la planificación del pedido de compra."
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__import_line_ids
@@ -444,6 +468,11 @@ msgstr "Mi fecha límite de actividad"
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__name
 msgid "Name"
 msgstr "Nombre"
+
+#. module: product_supplierinfo_import_wizard
+#: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_date_deadline
@@ -573,9 +602,19 @@ msgid "Quantity"
 msgstr "Cantidad"
 
 #. module: product_supplierinfo_import_wizard
+#: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_user_id
 msgid "Responsible User"
 msgstr "Usuario responsable"
+
+#. module: product_supplierinfo_import_wizard
+#: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
 
 #. module: product_supplierinfo_import_wizard
 #. odoo-python
@@ -720,3 +759,13 @@ msgstr "Código de producto del proveedor"
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__supplier_product_name
 msgid "Vendor Product Name"
 msgstr "Nombre del producto del proveedor"
+
+#. module: product_supplierinfo_import_wizard
+#: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: product_supplierinfo_import_wizard
+#: model:ir.model.fields,help:product_supplierinfo_import_wizard.field_product_supplierinfo_import__website_message_ids
+msgid "Website communication history"
+msgstr ""

@@ -3,6 +3,7 @@ import csv
 from io import StringIO
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -132,6 +133,56 @@ class TestProductSupplierinfoImport(TransactionCase):
         }
         result = wizard._get_line_values(row_values=row_values)
         self.assertEqual(result, {})
+
+    def test_required_columns(self):
+        wizard = self._create_wizard()
+        columns = wizard._get_required_columns()
+        self.assertEqual(len(columns), 1)
+        self.assertIn("Product Template", columns[0])
+        self.assertIn("Internal Reference", columns[0])
+        # No repeated names when the user language is English
+        self.assertEqual(len(columns[0]), len(set(columns[0])))
+
+    def test_check_header_one_product_column_is_enough(self):
+        wizard = self._create_wizard()
+        self.assertTrue(wizard._check_header(["Vendor", "Internal Reference"]))
+        self.assertTrue(wizard._check_header(["Vendor", "Product Template"]))
+
+    def test_import_csv_wrong_header(self):
+        rows = [
+            {"Vendor": "Test Supplier", "Product": "Test Product", "Price": "5"},
+        ]
+        wizard = self._create_wizard_with_csv(
+            rows, fieldnames=["Vendor", "Product", "Price"]
+        )
+        with self.assertRaises(ValidationError) as error:
+            wizard.action_import_file()
+        self.assertIn("Product Template", str(error.exception))
+        self.assertIn("Internal Reference", str(error.exception))
+        self.assertFalse(wizard.import_line_ids)
+
+    def test_import_csv_header_only_internal_reference(self):
+        rows = [
+            {"Vendor": "Test Supplier", "Internal Reference": "TST001"},
+        ]
+        wizard = self._create_wizard_with_csv(
+            rows, fieldnames=["Vendor", "Internal Reference"]
+        )
+        wizard.action_import_file()
+        self.assertEqual(len(wizard.import_line_ids), 1)
+        self.assertEqual(wizard.import_line_ids.product_code, "TST001")
+
+    def test_import_csv_empty_product_row_skipped(self):
+        rows = [
+            {"Vendor": "Test Supplier", "Product Template": "Test Product"},
+            {"Vendor": "Test Supplier", "Product Template": ""},
+        ]
+        wizard = self._create_wizard_with_csv(
+            rows, fieldnames=["Vendor", "Product Template"]
+        )
+        wizard.action_import_file()
+        self.assertEqual(len(wizard.import_line_ids), 1)
+        self.assertEqual(wizard.import_line_ids.product_name, "Test Product")
 
     def test_get_line_values_code_only(self):
         wizard = self._create_wizard()
