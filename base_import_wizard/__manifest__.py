@@ -16,6 +16,6 @@
         "security/ir.model.access.csv",
         "views/base_import_views.xml",
     ],
-    "external_dependencies": {"python": ["xlrd"]},
+    "external_dependencies": {"python": ["openpyxl", "xlrd"]},
     "installable": True,
 }
