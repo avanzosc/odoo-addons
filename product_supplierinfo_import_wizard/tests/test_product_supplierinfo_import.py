@@ -541,6 +541,50 @@ class TestProductSupplierinfoImport(TransactionCase):
         self.assertEqual(line.product_name, "Test Product")
         self.assertEqual(line.product_code, "TST001")
 
+    def test_onchange_product_tmpl_id_keeps_imported_values(self):
+        template, _red, _blue = self._create_template_with_variants()
+        line, _wizard = self._create_line(
+            {
+                "product_code": "IMPORTED",
+                "product_name": "Imported Name",
+                "product_barcode": "IMPORTEDBARCODE",
+            }
+        )
+        # A multi-variant template has no internal reference or barcode
+        line.product_tmpl_id = template
+        line.onchange_product_tmpl_id()
+        self.assertEqual(line.product_name, "Shirt")
+        self.assertEqual(line.product_code, "IMPORTED")
+        self.assertEqual(line.product_barcode, "IMPORTEDBARCODE")
+        line.product_tmpl_id = False
+        line.onchange_product_tmpl_id()
+        self.assertEqual(line.product_name, "Shirt")
+        self.assertEqual(line.product_code, "IMPORTED")
+        self.assertEqual(line.product_barcode, "IMPORTEDBARCODE")
+
+    def test_onchange_product_tmpl_id_clears_other_variant(self):
+        _template, red, _blue = self._create_template_with_variants()
+        line, _wizard = self._create_line({"product_id": red.id})
+        line.product_tmpl_id = self.product_template
+        line.onchange_product_tmpl_id()
+        self.assertFalse(line.product_id)
+        self.assertEqual(line.product_code, "TST001")
+
+    def test_onchange_product_id(self):
+        template, red, _blue = self._create_template_with_variants()
+        line, _wizard = self._create_line({"product_barcode": False})
+        line.product_id = red
+        line.onchange_product_id()
+        self.assertEqual(line.product_tmpl_id, template)
+        self.assertEqual(line.product_code, "SHIRT-R")
+        self.assertEqual(line.product_barcode, "SHIRTRED")
+        line.product_id = False
+        line.onchange_product_id()
+        self.assertEqual(line.product_tmpl_id, template)
+        self.assertEqual(line.product_name, "Shirt")
+        self.assertEqual(line.product_code, "SHIRT-R")
+        self.assertEqual(line.product_barcode, "SHIRTRED")
+
     def test_onchange_supplier_id(self):
         line, _wizard = self._create_line()
         line.supplier_id = self.supplier
@@ -692,6 +736,28 @@ class TestProductSupplierinfoImport(TransactionCase):
         result = line._action_validate()
         self.assertEqual(result["product_tmpl_id"], template.id)
         self.assertEqual(result["product_id"], red.id)
+
+    def test_action_validate_single_variant(self):
+        line, _wizard = self._create_line({"supplier_id": self.supplier.id})
+        result = line._action_validate()
+        self.assertEqual(result["product_tmpl_id"], self.product_template.id)
+        self.assertEqual(
+            result["product_id"], self.product_template.product_variant_id.id
+        )
+
+    def test_action_validate_template_set_single_variant(self):
+        line, _wizard = self._create_line(
+            {
+                "supplier_id": self.supplier.id,
+                "product_tmpl_id": self.product_template.id,
+                "product_code": False,
+                "product_name": False,
+            }
+        )
+        result = line._action_validate()
+        self.assertEqual(
+            result["product_id"], self.product_template.product_variant_id.id
+        )
 
     def test_action_validate_template_by_name_has_no_variant(self):
         template, _red, _blue = self._create_template_with_variants()
