@@ -18,83 +18,77 @@ msgstr ""
 #. module: product_supplierinfo_import_wizard
 #. odoo-python
 #: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
-msgid "%(column)s: '%(value)s' is not a whole number."
-msgstr ""
-
-#. module: product_supplierinfo_import_wizard
-#. odoo-python
-#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
-msgid "%(column)s: could not read date '%(value)s'."
-msgstr ""
-
-#. module: product_supplierinfo_import_wizard
-#. odoo-python
-#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
-msgid "%(column)s: could not read number '%(value)s'."
-msgstr ""
-
-#. module: product_supplierinfo_import_wizard
-#. odoo-python
-#: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
 msgid "'{}' is inactive."
 msgstr "'{}' está inactivo."
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Barcode</code>: this will fill <b>Barcode.</b>"
-msgstr ""
+msgstr "<code>Código de barras</code>: esto rellenará <b>Código de barras.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Currency</code>: this will fill <b>Currency.</b>"
-msgstr ""
+msgstr "<code>Moneda</code>: esto rellenará <b>Moneda.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid ""
 "<code>Delivery Lead Time</code>: this will fill <b>Delivery Lead Time.</b>"
-msgstr ""
+msgstr "<code>Plazo de entrega</code>: esto rellenará <b>Plazo de entrega.</b>"
+
+#. module: product_supplierinfo_import_wizard
+#: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
+msgid "<code>Discount</code>: this will fill <b>Discount (%).</b>"
+msgstr "<code>Descuento</code>: esto rellenará <b>Descuento (%).</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>End Date</code>: this will fill <b>End Date.</b>"
 msgstr ""
+"<code>Fecha de finalización</code>: esto rellenará <b>Fecha de "
+"finalización.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Internal Reference</code>: this will fill <b>Product Code.</b>"
 msgstr ""
+"<code>Referencia interna</code>: esto rellenará <b>Código del producto.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Price</code>: this will fill <b>Price.</b>"
-msgstr ""
+msgstr "<code>Precio</code>: esto rellenará <b>Precio.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Product Template</code>: this will fill <b>Product Template.</b>"
 msgstr ""
+"<code>Plantilla de producto</code>: esto rellenará <b>Plantilla de "
+"producto.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Quantity</code>: this will fill <b>Quantity.</b>"
-msgstr ""
+msgstr "<code>Cantidad</code>: esto rellenará <b>Cantidad.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Sequence</code>: this will fill <b>Sequence.</b>"
-msgstr ""
+msgstr "<code>Secuencia</code>: esto rellenará <b>Secuencia.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid "<code>Start Date</code>: this will fill <b>Start Date.</b>"
-msgstr ""
+msgstr "<code>Fecha de inicio</code>: esto rellenará <b>Fecha de inicio.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
 msgid ""
 "<code>Vendor Product Code</code>: this will fill <b>Vendor Product Code.</b>"
 msgstr ""
+"<code>Código de producto del proveedor</code>: esto rellenará <b>Código de "
+"producto del proveedor.</b>"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
@@ -163,6 +157,9 @@ msgid ""
 "Column names are matched first in your user language and then in Odoo's base"
 " language (English). These base column names are supported:"
 msgstr ""
+"Los nombres de columna se buscan primero en el idioma del usuario y después "
+"en el idioma base de Odoo (inglés). Se admiten estos nombres de columna (o "
+"su nombre en inglés):"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__company_id
@@ -211,12 +208,12 @@ msgstr "Plazo de entrega"
 #. odoo-python
 #: code:addons/product_supplierinfo_import_wizard/models/product_supplierinfo_import.py:0
 msgid "Discount"
-msgstr ""
+msgstr "Descuento"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__discount
 msgid "Discount (%)"
-msgstr ""
+msgstr "Descuento (%)"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__display_name
@@ -251,7 +248,7 @@ msgstr "Fecha de fin para este precio de proveedor"
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_line_view_search
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_search
 msgid "Error"
-msgstr ""
+msgstr "Error"
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
@@ -308,7 +305,7 @@ msgstr "Ayuda con nombres de columnas de Excel"
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__id
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_exception_icon
@@ -336,6 +333,8 @@ msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 msgid ""
 "If not set, the vendor price will apply to all variants of this product."
 msgstr ""
+"Si no se establece, el precio del proveedor se aplicará a todas las "
+"variantes de este producto."
 
 #. module: product_supplierinfo_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_supplierinfo_import_wizard.product_supplierinfo_import_view_form
@@ -472,7 +471,7 @@ msgstr "Nombre"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr ""
+msgstr "Evento de calendario de la próxima actividad"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_date_deadline
@@ -592,7 +591,7 @@ msgstr "Plantilla de producto"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import_line__product_id
 msgid "Product Variant"
-msgstr ""
+msgstr "Variante de producto"
 
 #. module: product_supplierinfo_import_wizard
 #. odoo-python
@@ -604,7 +603,7 @@ msgstr "Cantidad"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "Valoraciones"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__activity_user_id
@@ -614,7 +613,7 @@ msgstr "Usuario responsable"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Error en la entrega del SMS"
 
 #. module: product_supplierinfo_import_wizard
 #. odoo-python
@@ -674,7 +673,7 @@ msgstr "Nombre del proveedor"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.ui.menu,name:product_supplierinfo_import_wizard.supplierinfo_import_menu
 msgid "Supplier Pricelists"
-msgstr ""
+msgstr "Listas de precios de proveedor"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__supplierinfo_count
@@ -763,9 +762,9 @@ msgstr "Nombre del producto del proveedor"
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,field_description:product_supplierinfo_import_wizard.field_product_supplierinfo_import__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Mensajes del sitio web"
 
 #. module: product_supplierinfo_import_wizard
 #: model:ir.model.fields,help:product_supplierinfo_import_wizard.field_product_supplierinfo_import__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Historial de comunicación del sitio web"
