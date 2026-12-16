@@ -2,8 +2,9 @@ name: tests
 
 # Install and run the tests of the addons changed in a PR (or in a push to
 # 18.0). Dependencies are taken from this repository, the other avanzosc
-# repositories, Odoo core and OCA (PyPI / OCA wheelhouse). Addons that need
-# Odoo Enterprise or private addons are skipped and reported in the summary.
+# repositories with a 18.0 branch, Odoo core and OCA (PyPI / OCA
+# wheelhouse). Addons that need Odoo Enterprise or private addons are skipped
+# and reported in the job summary.
 
 on:
   pull_request:
@@ -44,8 +45,12 @@ jobs:
         # The container default shell is sh (dash), without pipefail.
         shell: bash
     env:
-      AVANZOSC_REPOS: "sale-addons mrp-addons crm-addons hr-addons project-addons"
+      ODOO_SERIES: "18.0"
+      AVANZOSC_REPOS: >-
+        odoo-addons sale-addons mrp-addons crm-addons hr-addons
+        project-addons mrp-repair-addons
       EXTRA_ADDONS_DIR: /tmp/avanzosc
+      INIT_EXTRA_ARGS: ""
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,20 +74,23 @@ jobs:
       - name: Clone other avanzosc repositories
         run: |
           mkdir -p "$EXTRA_ADDONS_DIR"
+          this_repo="${GITHUB_REPOSITORY#*/}"
+          extra=""
           for repo in $AVANZOSC_REPOS; do
-            git clone --quiet --depth 1 --branch 18.0 \
-              "https://github.com/avanzosc/${repo}" "$EXTRA_ADDONS_DIR/${repo}"
+            [ "$repo" = "$this_repo" ] && continue
+            url="https://github.com/avanzosc/${repo}"
+            if git ls-remote --exit-code --heads "$url" "$ODOO_SERIES" >/dev/null; then
+              git clone --quiet --depth 1 --branch "$ODOO_SERIES" "$url" "$EXTRA_ADDONS_DIR/${repo}"
+              extra="$extra --extra-dir $EXTRA_ADDONS_DIR/${repo}"
+            fi
           done
+          echo "EXTRA_DIR_ARGS=$extra" >> "$GITHUB_ENV"
       - name: Install addons and dependencies
         env:
           ADDONS_INPUT: ${{ github.event.inputs.addons }}
         run: |
-          extra=""
-          for repo in $AVANZOSC_REPOS; do
-            extra="$extra --extra-dir $EXTRA_ADDONS_DIR/$repo"
-          done
           python .github/scripts/ci_prepare_addons.py \
-            --repo-dir . $extra \
+            --repo-dir . $EXTRA_DIR_ARGS \
             --diff-base "${DIFF_BASE:-}" \
             --addons "${ADDONS_INPUT:-}"
           cat "$ODOO_RC"
@@ -91,7 +99,7 @@ jobs:
         run: |
           set -o pipefail
           oca_wait_for_postgres
-          unbuffer odoo -d "$PGDATABASE" -i "$DEP_ADDONS" \
+          unbuffer odoo -d "$PGDATABASE" -i "$DEP_ADDONS" $INIT_EXTRA_ARGS \
             --http-interface=127.0.0.1 --stop-after-init 2>&1 | tee /tmp/init.log
       - name: Run tests
         if: env.TEST_ADDONS != ''
@@ -109,5 +117,5 @@ jobs:
         if: ${{ failure() }}
         with:
           name: Screenshots of failed JS tests
-          path: /tmp/odoo_tests/${{ env.PGDATABASE }}
+          path: /tmp/odoo_tests/
           if-no-files-found: ignore
