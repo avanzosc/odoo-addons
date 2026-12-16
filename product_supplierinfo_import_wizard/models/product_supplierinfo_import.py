@@ -39,6 +39,25 @@ class ProductSupplierinfoImport(models.Model):
                 record.mapped("import_line_ids.product_supplierinfo_id")
             )
 
+    def _get_row_value(self, row_values, column_name, source_name=None, default=False):
+        # csv.DictReader fills the missing cells of a short row with None
+        value = super()._get_row_value(
+            row_values, column_name, source_name=source_name, default=default
+        )
+        return default if value is None else value
+
+    def _convert_row_date(self, value, column_name, log_infos, datemode=False):
+        if not value:
+            return False
+        date_value = convert2date(value, datemode=datemode)
+        if not date_value:
+            log_infos.append(
+                _("%(column)s: could not read date '%(value)s'.")
+                % {"column": column_name, "value": value}
+            )
+            return False
+        return date_value.date()
+
     def _get_line_values(self, row_values=False, datemode=False):
         self.ensure_one()
         values = super()._get_line_values(row_values=row_values, datemode=datemode)
@@ -91,12 +110,12 @@ class ProductSupplierinfoImport(models.Model):
                     "supplier_product_code": convert2str(supplier_product_code),
                     "currency_code": currency_code,
                     "min_qty": check_number(min_qty),
-                    "date_start": convert2date(date_start, datemode=datemode).date()
-                    if date_start
-                    else False,
-                    "date_end": convert2date(date_end, datemode=datemode).date()
-                    if date_end
-                    else False,
+                    "date_start": self._convert_row_date(
+                        date_start, _("Start Date"), log_infos, datemode=datemode
+                    ),
+                    "date_end": self._convert_row_date(
+                        date_end, _("End Date"), log_infos, datemode=datemode
+                    ),
                 }
             )
             if price:

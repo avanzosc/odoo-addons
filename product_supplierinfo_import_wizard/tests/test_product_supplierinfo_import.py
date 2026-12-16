@@ -254,6 +254,40 @@ class TestProductSupplierinfoImport(TransactionCase):
         self.assertEqual(line.delay, 7)
         self.assertEqual(line.state, "2validate")
 
+    def test_get_line_values_invalid_date(self):
+        wizard = self._create_wizard()
+        row_values = {
+            "Product Template": "Test Product",
+            "Vendor": "Test Supplier",
+            "Start Date": "31/12/2024",
+            "End Date": "n/a",
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertFalse(result["date_start"])
+        self.assertFalse(result["date_end"])
+        self.assertEqual(result["state"], "error")
+        self.assertIn("31/12/2024", result["log_info"])
+        self.assertIn("n/a", result["log_info"])
+
+    def test_get_line_values_short_csv_row(self):
+        # csv.DictReader gives None for the cells missing from a short row
+        wizard = self._create_wizard()
+        row_values = {
+            "Vendor": "Test Supplier",
+            "Product Template": "Test Product",
+            "Price": "15.00",
+            "Vendor Product Name": None,
+            "Vendor Product Code": None,
+            "Start Date": None,
+        }
+        result = wizard._get_line_values(row_values=row_values)
+        self.assertEqual(result["product_name"], "Test Product")
+        self.assertEqual(result["price"], 15.0)
+        self.assertEqual(result["supplier_product_name"], "")
+        self.assertEqual(result["supplier_product_code"], "")
+        self.assertFalse(result["date_start"])
+        self.assertEqual(result["state"], "2validate")
+
     def test_full_import_validate_process(self):
         rows = [
             {
