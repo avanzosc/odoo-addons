@@ -321,7 +321,6 @@ class ProductSupplierinfoImportLine(models.Model):
         return [
             ("name", "=ilike", (self.supplier_name or "").strip()),
             ("parent_id", "=", False),
-            ("supplier_rank", ">", 0),
         ]
 
     def _get_product_domain(self):
@@ -346,6 +345,9 @@ class ProductSupplierinfoImportLine(models.Model):
             ]
         )
         suppliers = partner_obj.search(search_domain)
+        if len(suppliers) > 1 and "supplier_rank" in suppliers._fields:
+            # supplier_rank comes from account: prefer known vendors on a tie
+            suppliers = suppliers.filtered("supplier_rank") or suppliers
         if not suppliers:
             log_info = _("No supplier found with name {}.").format(self.supplier_name)
         elif len(suppliers) > 1:
