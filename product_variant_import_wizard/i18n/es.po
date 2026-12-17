@@ -23,35 +23,6 @@ msgstr ""
 "No se ha encontrado el valor %(value)s para el atributo %(attribute)s."
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,help:product_variant_import_wizard.field_product_brand__code
-msgid ""
-"2-digit code used as the brand segment of the automatically generated "
-"product reference."
-msgstr ""
-"Código de 2 dígitos usado como segmento de marca en la referencia de "
-"producto generada automáticamente."
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,help:product_variant_import_wizard.field_product_category__code
-msgid ""
-"2-digit code used as the family/subfamily segment of the automatically "
-"generated product reference. Auto-filled from the category name when left "
-"empty."
-msgstr ""
-"Código de 2 dígitos usado como segmento de familia/subfamilia en la "
-"referencia de producto generada automáticamente. Se autorrellena a partir "
-"del nombre de la categoría si se deja vacío."
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,help:product_variant_import_wizard.field_seasonality__code
-msgid ""
-"3-digit code used as the season segment of the automatically generated "
-"product reference."
-msgstr ""
-"Código de 3 dígitos usado como segmento de temporada en la referencia de "
-"producto generada automáticamente."
-
-#. module: product_variant_import_wizard
 #: model_terms:ir.ui.view,arch_db:product_variant_import_wizard.product_variant_import_view_form
 msgid "<b>For Product Variants: </b>"
 msgstr "<b>Para variantes del producto: </b>"
@@ -440,7 +411,6 @@ msgid "Bottom Transfer Product"
 msgstr "Producto transfer inferior"
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__brand_id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__brand_id
 msgid "Brand"
 msgstr "Marca"
@@ -478,13 +448,6 @@ msgid "Category Name"
 msgstr "Nombre de categoría"
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_brand__code
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_category__code
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_seasonality__code
-msgid "Code"
-msgstr "Código"
-
-#. module: product_variant_import_wizard
 #: model:ir.model,name:product_variant_import_wizard.model_res_company
 msgid "Companies"
 msgstr "Compañías"
@@ -493,11 +456,6 @@ msgstr "Compañías"
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__company_id
 msgid "Company"
 msgstr "Compañía"
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_res_company__barcode_prefix
-msgid "Company barcode prefix"
-msgstr "Prefijo de código de barras de la compañía"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_product__composition
@@ -518,7 +476,6 @@ msgstr "Crear"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__create_uid
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__create_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__create_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__create_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__create_uid
@@ -527,7 +484,6 @@ msgstr "Creado por"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__create_date
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__create_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__create_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__create_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__create_date
@@ -571,7 +527,6 @@ msgstr "Descripción"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__display_name
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__display_name
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__display_name
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__display_name
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__display_name
@@ -601,16 +556,6 @@ msgid "Error Log"
 msgstr "Registro de errores"
 
 #. module: product_variant_import_wizard
-#. odoo-python
-#: code:addons/product_variant_import_wizard/models/product.py:0
-msgid ""
-"Error in generating barcode. Please set the Company barcode prefix in the "
-"Company configuration form."
-msgstr ""
-"Error al generar el código de barras. Por favor, establezca el prefijo de "
-"código de barras en el formulario de configuración de la compañía."
-
-#. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__property_account_expense_id
 msgid "Expense Account"
 msgstr "Cuenta de gastos"
@@ -621,9 +566,6 @@ msgid "Expense Account Name"
 msgstr "Nombre de la cuenta de gastos"
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__family_id
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_product__family_id
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_template__family_id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__family_id
 msgid "Family"
 msgstr "Familia"
@@ -691,7 +633,6 @@ msgstr "Ayuda con los nombres de columnas de Excel"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__id
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__id
@@ -838,7 +779,6 @@ msgstr "Es un seguidor"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__write_uid
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__write_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__write_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__write_uid
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__write_uid
@@ -847,7 +787,6 @@ msgstr "Última actualización por"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__write_date
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__write_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__write_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__write_date
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__write_date
@@ -976,7 +915,6 @@ msgstr "Fecha límite de mi actividad"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_internal_product_category__name
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__name
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_series__name
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__name
 msgid "Name"
@@ -1001,11 +939,6 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__sequence_number_next
-msgid "Next Number"
-msgstr "Siguiente número"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import__message_needaction_counter
@@ -1048,16 +981,6 @@ msgid "Product"
 msgstr "Producto"
 
 #. module: product_variant_import_wizard
-#: model:ir.model,name:product_variant_import_wizard.model_product_brand
-msgid "Product Brand"
-msgstr "Marca de producto"
-
-#. module: product_variant_import_wizard
-#: model:ir.model,name:product_variant_import_wizard.model_product_category
-msgid "Product Category"
-msgstr "Categoría de producto"
-
-#. module: product_variant_import_wizard
 #. odoo-python
 #: code:addons/product_variant_import_wizard/models/product_variant_import.py:0
 msgid "Product Code added as Product Name"
@@ -1094,11 +1017,6 @@ msgstr "Variante de producto"
 #: code:addons/product_variant_import_wizard/models/product_variant_import.py:0
 msgid "Product category '%(category_name)s' not found."
 msgstr "Categoría de producto '%(category_name)s' no encontrada."
-
-#. module: product_variant_import_wizard
-#: model:ir.model,name:product_variant_import_wizard.model_product_code
-msgid "Product codes"
-msgstr "Códigos de producto"
 
 #. module: product_variant_import_wizard
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_product__serie_id
@@ -1176,7 +1094,6 @@ msgid "SMS Delivery error"
 msgstr "Error de entrega de SMS"
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__season_id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__season_id
 msgid "Season"
 msgstr "Temporada"
@@ -1193,13 +1110,7 @@ msgid "Season not found."
 msgstr "Temporada no encontrada."
 
 #. module: product_variant_import_wizard
-#: model:ir.model,name:product_variant_import_wizard.model_seasonality
-msgid "Seasonality"
-msgstr "Estacionalidad"
-
-#. module: product_variant_import_wizard
 #: model:ir.model,name:product_variant_import_wizard.model_ir_sequence
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__sequence_id
 msgid "Sequence"
 msgstr "Secuencia"
 
@@ -1257,9 +1168,6 @@ msgstr ""
 "Planificada: actividades futuras."
 
 #. module: product_variant_import_wizard
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_code__sub_family_id
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_product__sub_family_id
-#: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_template__sub_family_id
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__subfamily_id
 msgid "Subfamily"
 msgstr "Subfamilia"
@@ -1274,29 +1182,6 @@ msgstr "Nombre de subfamilia"
 #: code:addons/product_variant_import_wizard/models/product_variant_import.py:0
 msgid "Tax not found."
 msgstr "Impuesto no encontrado."
-
-#. module: product_variant_import_wizard
-#. odoo-python
-#: code:addons/product_variant_import_wizard/models/product.py:0
-msgid ""
-"The barcode must have 12 digits to calculate the checksum. Please check the Barcode prefix on the company or the id of the product.\n"
-" EAN12 = 0000000 + 00000 (prefix company filled with 0 + product id filled with 0).\n"
-"EAN13 = EAN12 + 0 (Checksum)."
-msgstr ""
-"El código de barras debe tener 12 dígitos para calcular el dígito de control. Por favor, revise el prefijo de código de barras de la compañía o el ID del producto.\n"
-" EAN12 = 0000000 + 00000 (prefijo de la compañía rellenado con 0 + ID del producto rellenado con 0).\n"
-"EAN13 = EAN12 + 0 (dígito de control)."
-
-#. module: product_variant_import_wizard
-#. odoo-python
-#: code:addons/product_variant_import_wizard/models/product.py:0
-msgid "The barcode prefix must have 7 digits as maximum."
-msgstr "El prefijo del código de barras debe tener 7 dígitos como máximo."
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,help:product_variant_import_wizard.field_product_code__sequence_number_next
-msgid "The next sequence number will be used for the next Code."
-msgstr "El siguiente número de secuencia se usará para el próximo código."
 
 #. module: product_variant_import_wizard
 #. odoo-python
@@ -1377,13 +1262,6 @@ msgstr "UdM"
 #: model:ir.model.fields,field_description:product_variant_import_wizard.field_product_variant_import_line__product_uom
 msgid "UoM Name"
 msgstr "Nombre de UdM"
-
-#. module: product_variant_import_wizard
-#: model:ir.model.fields,help:product_variant_import_wizard.field_res_company__barcode_prefix
-msgid "Used by barcode generator. The number must have 7 digits as maximum"
-msgstr ""
-"Usado por el generador de códigos de barras. El número debe tener 7 dígitos "
-"como máximo"
 
 #. module: product_variant_import_wizard
 #: model:ir.actions.server,name:product_variant_import_wizard.action_validate_line
