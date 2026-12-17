@@ -762,9 +762,8 @@ class ProductImportLine(models.Model):
                 template.action_unify_shape_attributes()
                 template._create_variant_ids()
                 product = self._get_or_create_template_variant(template)
-                if product and hasattr(product, "generate_code"):
-                    product.generate_code()
                 if product:
+                    product.generate_code()
                     product.copy_profile_boms()
                     self._process_transfers(product)
                     product.add_transfer_bom_lines()
@@ -1309,6 +1308,7 @@ class ProductImportLine(models.Model):
             "product_brand_id": self.brand_id.id,
             "family_id": self.family_id.id,
             "sub_family_id": self.subfamily_id.id,
+            "season_id": self.season_id.id,
             "seasonality_ids": [(6, 0, self.season_id.ids)],
             "serie_id": self.serie_id.id,
             "volume": self.volume,
