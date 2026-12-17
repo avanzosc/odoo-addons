@@ -8,17 +8,32 @@ Stock Picking Weighing
 
 Manages the weighing of stock pickings with a gross weight, a tare and a net weight.
 
-* New field **Initial Gross Weight** in the picking: the weight of the vehicle with all
-  its load, before unloading the products.
-* New columns **Gross Weight** and **Tare** in the operations of the picking, before the
-  quantity.
-* When the tare of an operation is set, the products are weighed one after the other:
+* The **DeCA Weight** of the operations (module *l10n_es_deca_oca_origin*) is used as
+  their gross weight: what the vehicle weighs. It is moved before the quantity, with
+  the new column **Tare**. So the gross weight is the one shown in the DeCA document
+  and in the reports.
+* Each operation is weighed on its own, the others are not changed. When its DeCA
+  weight, tare or discount change, the quantity (net weight) is its DeCA weight minus
+  its tare minus its discount:
 
-  * The gross weight of the operation is the initial gross weight of the picking minus
-    the net quantities of the other operations that already have a tare.
-  * The quantity (net weight) of the operation is its gross weight minus its tare.
-  * The tare cannot be greater than the gross weight.
-  * If the tare is set back to zero, the gross weight and the quantity are cleared.
+  * With only the DeCA weight, the quantity is the DeCA weight.
+  * The tare can be entered before the DeCA weight: then the quantity is not changed
+    until the DeCA weight is entered.
+  * The tare cannot be greater than the DeCA weight.
+* New column **Discount** in the operations, after the tare, entered by hand. It cannot
+  be negative and it must be lower than the tare, so the tare must be entered first.
+  When a discount is entered, the operation is marked as **Picked**.
+* The **Picked** column is shown next to the quantity.
+* The **Validate** button is hidden while there is an operation that is not picked.
+* Weighing dates and hours in the picking:
+
+  * **Start Date** is set with the current date and time when the first tare is
+    entered, and **Start Hour** shows its hour.
+  * **End Date** is set with the current date and time when all the operations have a
+    tare, and **End Hour** shows its hour. If an operation without tare is added
+    later, the end date is cleared until it has a tare.
+  * The hours are computed in the time zone of the user and are shown after their date,
+    on the same line.
 
 Bug Tracker
 ===========
