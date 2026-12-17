@@ -1,4 +1,4 @@
-# Copyright 2026 Lucía Echeverría - AvanzOSC
+# Copyright 2026 Oihane Crucelaegui - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 from odoo.tests import tagged
@@ -14,7 +14,7 @@ class TestGenerateCode(TransactionCase):
         cls.brand = cls.env["product.brand"].create(
             {
                 "name": "Test Brand",
-                "code": "7",
+                "code": "07",
             }
         )
         cls.family = cls.env["product.category"].create(

@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class ProductCode(models.Model):
@@ -10,14 +10,27 @@ class ProductCode(models.Model):
     _description = "Product Reference Coding"
 
     name = fields.Char(
-        related="sequence_id.name",
-        copy=False,
+        compute="_compute_prefix",
+        search="_search_name",
+        help="Prefix built from the brand, family, subfamily and season "
+        "codes. New references use the prefix of the sequence: when they do "
+        "not match, use 'Sync Sequence Prefix'.",
     )
     brand_id = fields.Many2one(comodel_name="product.brand")
+    brand_code = fields.Char(string="Brand Code", related="brand_id.code")
     family_id = fields.Many2one(comodel_name="product.category")
+    family_code = fields.Char(string="Family Code", related="family_id.code")
     sub_family_id = fields.Many2one(comodel_name="product.category", string="Subfamily")
+    sub_family_code = fields.Char(string="Subfamily Code", related="sub_family_id.code")
     season_id = fields.Many2one(comodel_name="seasonality")
-    sequence_id = fields.Many2one(comodel_name="ir.sequence", required=True)
+    season_code = fields.Char(string="Season Code", related="season_id.code")
+    sequence_id = fields.Many2one(comodel_name="ir.sequence", readonly=True)
+    sequence_prefix = fields.Char(related="sequence_id.prefix")
+    prefix_mismatch = fields.Boolean(
+        compute="_compute_prefix",
+        search="_search_prefix_mismatch",
+        help="The sequence prefix is not the prefix built from the codes.",
+    )
     sequence_number_next = fields.Integer(
         string="Next Number",
         compute="_compute_sequence_number_next",
@@ -26,78 +39,103 @@ class ProductCode(models.Model):
         "reference for this combination of brand, family, subfamily and "
         "season.",
     )
-    _sql_constraints = [
-        (
-            "name_uniq",
-            "UNIQUE (brand_id, family_id, subfamily_id, season_id)",
-            "The product code prefix must be unique.",
-        ),
-    ]
+
+    @api.constrains("brand_id", "family_id", "sub_family_id", "season_id")
+    def _check_unique_combination(self):
+        """One product code per combination of brand, family, subfamily and
+        season, empty segments included (a SQL UNIQUE would not compare the
+        NULL values)."""
+        for code in self:
+            duplicate = self.search(
+                [
+                    ("id", "!=", code.id),
+                    ("brand_id", "=", code.brand_id.id),
+                    ("family_id", "=", code.family_id.id),
+                    ("sub_family_id", "=", code.sub_family_id.id),
+                    ("season_id", "=", code.season_id.id),
+                ],
+                limit=1,
+            )
+            if duplicate:
+                raise ValidationError(
+                    _(
+                        "There is already a product code (%(name)s) for this "
+                        "brand, family, subfamily and season.",
+                        name=duplicate.name,
+                    )
+                )
+
+    @api.constrains("sequence_id")
+    def _check_unique_sequence(self):
+        for code in self:
+            other = self.search(
+                [("id", "!=", code.id), ("sequence_id", "=", code.sequence_id.id)],
+                limit=1,
+            )
+            if other:
+                raise ValidationError(
+                    _(
+                        "The sequence %(sequence)s is already used by the "
+                        "product code %(code)s. Each product code needs its "
+                        "own sequence.",
+                        sequence=code.sequence_id.display_name,
+                        code=other.display_name,
+                    )
+                )
 
     @api.depends(
+        "brand_id",
         "brand_id.code",
+        "family_id",
         "family_id.code",
+        "sub_family_id",
         "sub_family_id.code",
+        "season_id",
         "season_id.code",
+        "sequence_id",
+        "sequence_id.prefix",
     )
-    def _compute_name(self):
+    def _compute_prefix(self):
+        """Prefix built from the segment codes, and whether the sequence
+        uses a different one."""
         for code in self:
             code.name = self._build_prefix(
                 code.brand_id, code.family_id, code.sub_family_id, code.season_id
             )
-            code._sync_sequence_prefix()
-
-    def _sync_sequence_prefix(self):
-        """Keep the sequence prefix in step with the code name, so that new
-        references use the current segment codes. Only sequences built by
-        this module (named after their prefix) are changed: the others
-        were set up by hand."""
-        self.ensure_one()
-        sequence = self.sequence_id
-        if (
-            sequence
-            and self.name
-            and sequence.prefix
-            and sequence.prefix == sequence.name
-            and sequence.prefix != self.name
-        ):
-            sequence.sudo().write({"name": self.name, "prefix": self.name})
-
-    @api.constrains("name")
-    def _check_name_unique(self):
-        """Raise a readable error before the UNIQUE(name) SQL constraint
-        does, for instance when a segment code change makes two codes
-        build the same prefix. The query does not flush, so it compares
-        the new names with the stored names of the other codes."""
-        names = {}
-        for code in self:
-            if code.name in names:
-                raise ValidationError(
-                    _(
-                        "The product code prefix %(name)s would be used "
-                        "twice. Change the brand, family, subfamily or "
-                        "season codes so that each combination builds a "
-                        "different prefix.",
-                        name=code.name,
-                    )
-                )
-            names[code.name] = code.id
-        if not names:
-            return
-        self.env.cr.execute(
-            "SELECT name FROM product_code WHERE name IN %s AND id NOT IN %s",
-            (tuple(names), tuple(self.ids) or (0,)),
-        )
-        taken = [row[0] for row in self.env.cr.fetchall()]
-        if taken:
-            raise ValidationError(
-                _(
-                    "The product code prefix %(name)s already exists. Change "
-                    "the brand, family, subfamily or season codes so that "
-                    "each combination builds a different prefix.",
-                    name=taken[0],
-                )
+            code.prefix_mismatch = bool(code.sequence_id) and (
+                (code.sequence_id.prefix or "") != code.name
             )
+
+    def _search_name(self, operator, value):
+        """The prefix is built in Python (see _build_prefix), so the codes
+        are filtered here: there are few of them, one per combination."""
+        matching = self.search([]).filtered_domain([("name", operator, value)])
+        return [("id", "in", matching.ids)]
+
+    def _search_prefix_mismatch(self, operator, value):
+        """The prefix is built in Python (see _build_prefix), so the codes
+        are compared here: there are few of them, one per combination."""
+        if operator not in ("=", "!="):
+            raise UserError(_("Operation not supported"))
+        mismatched = self.search([]).filtered("prefix_mismatch")
+        if (operator == "=") == bool(value):
+            return [("id", "in", mismatched.ids)]
+        return [("id", "not in", mismatched.ids)]
+
+    def action_sync_sequence_prefix(self):
+        """Set the prefix built from the codes as the prefix of the
+        sequence, so that new references use the current codes. The
+        sequence name follows when it was the old prefix."""
+        for code in self.filtered("prefix_mismatch"):
+            prefix = self._build_prefix(
+                code.brand_id, code.family_id, code.sub_family_id, code.season_id
+            )
+            sequence = code.sequence_id.sudo()
+            vals = {"prefix": prefix}
+            if sequence.name == sequence.prefix:
+                vals["name"] = prefix
+            sequence.write(vals)
+        return True
 
     @api.depends("sequence_id.use_date_range", "sequence_id.number_next_actual")
     def _compute_sequence_number_next(self):
@@ -116,12 +154,14 @@ class ProductCode(models.Model):
 
     @api.model
     def _build_prefix(self, brand, family, sub_family, season):
+        """Brand, family and subfamily codes take 2 characters and the season
+        one 3: shorter codes are padded with zeros on the left."""
         return "".join(
             [
-                (brand.code or "00") if brand else "00",
-                (family.code or "00") if family else "00",
-                (sub_family.code or "00") if sub_family else "00",
-                (season.code or "000") if season else "000",
+                (brand.code or "").rjust(2, "0"),
+                (family.code or "").rjust(2, "0"),
+                (sub_family.code or "").rjust(2, "0"),
+                (season.code or "").rjust(3, "0"),
             ]
         )
 
@@ -140,29 +180,31 @@ class ProductCode(models.Model):
             prefixes[index] = self._build_prefix(brand, family, sub_family, season)
 
         if prefixes:
-            names = list(set(prefixes.values()))
-            sequences = {
-                sequence.name: sequence
-                for sequence in self.env["ir.sequence"].search(
-                    [("code", "=", "product.product"), ("name", "in", names)]
-                )
-            }
-            missing = [name for name in names if name not in sequences]
-            if missing:
-                created = self.env["ir.sequence"].create(
-                    [
-                        {
-                            "name": name,
-                            "code": "product.product",
-                            "implementation": "no_gap",
-                            "prefix": name,
-                            "padding": 3,
-                            "use_date_range": False,
-                        }
-                        for name in missing
-                    ]
-                )
-                sequences.update({sequence.name: sequence for sequence in created})
+            # Reuse the sequences named after the prefix that no product
+            # code uses (e.g. left by a deleted code), never a used one.
+            sequence_model = self.env["ir.sequence"].sudo()
+            candidates = sequence_model.search(
+                [
+                    ("code", "=", "product.product"),
+                    ("name", "in", list(set(prefixes.values()))),
+                ]
+            )
+            used = (
+                self.sudo().search([("sequence_id", "in", candidates.ids)]).sequence_id
+            )
+            free = {}
+            for sequence in candidates - used:
+                free.setdefault(sequence.name, sequence)
             for index, prefix in prefixes.items():
-                vals_list[index]["sequence_id"] = sequences[prefix].id
+                sequence = free.pop(prefix, None) or sequence_model.create(
+                    {
+                        "name": prefix,
+                        "code": "product.product",
+                        "implementation": "no_gap",
+                        "prefix": prefix,
+                        "padding": 3,
+                        "use_date_range": False,
+                    }
+                )
+                vals_list[index]["sequence_id"] = sequence.id
         return super().create(vals_list)

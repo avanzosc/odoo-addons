@@ -1,0 +1,342 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* product_code_generator
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 13:16+0000\n"
+"PO-Revision-Date: 2026-12-17 13:16+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_brand__code
+#: model:ir.model.fields,help:product_code_generator.field_product_code__brand_code
+msgid ""
+"2-digit code used as the brand segment of the automatically generated "
+"product reference."
+msgstr ""
+"Code à 2 chiffres utilisé comme segment de marque de la référence article "
+"générée automatiquement."
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_category__code
+#: model:ir.model.fields,help:product_code_generator.field_product_code__family_code
+#: model:ir.model.fields,help:product_code_generator.field_product_code__sub_family_code
+msgid ""
+"2-digit code used as the family/subfamily segment of the automatically "
+"generated product reference. Auto-filled from the category name when left "
+"empty."
+msgstr ""
+"Code à 2 chiffres utilisé comme segment famille/sous-famille de la référence"
+" article générée automatiquement. Rempli automatiquement à partir du nom de "
+"la catégorie s'il est laissé vide."
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_code__season_code
+#: model:ir.model.fields,help:product_code_generator.field_seasonality__code
+msgid ""
+"3-digit code used as the season segment of the automatically generated "
+"product reference."
+msgstr ""
+"Code à 3 chiffres utilisé comme segment de saison de la référence article "
+"générée automatiquement."
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_product.py:0
+msgid "An EAN13 barcode needs exactly 12 digits before the check digit."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_attribute_value
+msgid "Attribute Value"
+msgstr "Valeur de l'attribut"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__brand_id
+msgid "Brand"
+msgstr "Marque"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_brand__code
+#: model:ir.model.fields,field_description:product_code_generator.field_product_category__code
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__brand_code
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__family_code
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__season_code
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__sub_family_code
+#: model:ir.model.fields,field_description:product_code_generator.field_seasonality__code
+msgid "Code"
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_brand.py:0
+#: code:addons/product_code_generator/models/product_category.py:0
+msgid "Code must be 2-character long. Please enter a correct one."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/seasonality.py:0
+msgid "Code must be 3-character long. Please enter a correct one."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__family_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_product__family_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_template__family_id
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_form_view
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_search_view
+msgid "Family"
+msgstr "Famille"
+
+#. module: product_code_generator
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_form_view
+msgid "Generate Code"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__id
+msgid "ID"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_internal_product_category
+msgid "Internal Product Category"
+msgstr "Catégorie interne d'article"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__sequence_number_next
+msgid "Next Number"
+msgstr "Numéro suivant"
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_code.py:0
+msgid "Operation not supported"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__prefix
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__sequence_prefix
+msgid "Prefix"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__prefix_mismatch
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_search
+msgid "Prefix Mismatch"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_code__prefix
+msgid ""
+"Prefix built from the brand, family, subfamily and season codes. New "
+"references use the prefix of the sequence: when they do not match, use 'Sync"
+" Sequence Prefix'."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_code__sequence_prefix
+msgid "Prefix value of the record for the sequence"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_template
+msgid "Product"
+msgstr "Produit"
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_brand
+msgid "Product Brand"
+msgstr "Marque d'article"
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_category
+msgid "Product Category"
+msgstr "Catégorie d'article"
+
+#. module: product_code_generator
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_form
+msgid "Product Code Name"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.actions.act_window,name:product_code_generator.product_code_action
+#: model:ir.ui.menu,name:product_code_generator.product_code_menu
+msgid "Product Codes"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_code
+msgid "Product Reference Coding"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_series
+msgid "Product Series"
+msgstr "Séries d'article"
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_product
+msgid "Product Variant"
+msgstr "Variante de produit"
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_season
+msgid "Product seasons"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__season_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_product__season_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_template__season_id
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_form_view
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_search_view
+msgid "Season"
+msgstr "Saison"
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_seasonality
+msgid "Seasonality"
+msgstr "Saisonnalité"
+
+#. module: product_code_generator
+#: model:ir.ui.menu,name:product_code_generator.seasonality_menu
+msgid "Seasons"
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_ir_sequence
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__sequence_id
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: product_code_generator
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_form
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_tree
+msgid "Sequence Prefix"
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_product.py:0
+msgid ""
+"Set a barcode prefix on the company before generating product barcodes."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,field_description:product_code_generator.field_product_code__sub_family_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_product__sub_family_id
+#: model:ir.model.fields,field_description:product_code_generator.field_product_template__sub_family_id
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_form_view
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_template_search_view
+msgid "Subfamily"
+msgstr "Sous-famille"
+
+#. module: product_code_generator
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_form
+#: model_terms:ir.ui.view,arch_db:product_code_generator.product_code_view_tree
+msgid "Sync Sequence Prefix"
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/res_company.py:0
+msgid "The barcode prefix must have 7 digits maximum."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_brand.py:0
+msgid "The code %(code)s is already used by the brand %(other)s."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_category.py:0
+msgid ""
+"The code %(code)s is already used by the category %(other)s, which has the "
+"same parent category."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/seasonality.py:0
+msgid "The code %(code)s is already used by the season %(other)s."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_code__sequence_number_next
+msgid ""
+"The next number that will be used to build a product reference for this "
+"combination of brand, family, subfamily and season."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_code.py:0
+msgid ""
+"The sequence %(sequence)s is already used by the product code %(code)s. Each"
+" product code needs its own sequence."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model.fields,help:product_code_generator.field_product_code__prefix_mismatch
+msgid "The sequence prefix is not the prefix built from the codes."
+msgstr ""
+
+#. module: product_code_generator
+#. odoo-python
+#: code:addons/product_code_generator/models/product_code.py:0
+msgid ""
+"There is already a product code (%(name)s) for this brand, family, subfamily"
+" and season."
+msgstr ""
+
+#. module: product_code_generator
+#: model:ir.model,name:product_code_generator.model_product_code_generator
+msgid "product.code.generator"
+msgstr ""

@@ -5,14 +5,45 @@
     <field name="model">product.code</field>
     <field name="arch" type="xml">
       <form>
+        <header>
+          <button
+            name="action_sync_sequence_prefix"
+            type="object"
+            string="Sync Sequence Prefix"
+            class="btn-primary"
+            invisible="not prefix_mismatch"
+            groups="base.group_system"
+          />
+        </header>
         <sheet>
+          <div class="oe_title">
+            <label for="name" string="Product Code Name" class="oe_edit_only" />
+            <h1>
+              <field name="name" />
+            </h1>
+          </div>
           <group>
-            <field name="name" readonly="1" />
-            <field name="brand_id" />
-            <field name="family_id" />
-            <field name="sub_family_id" />
-            <field name="season_id" />
-            <field name="sequence_id" />
+            <group>
+              <field name="brand_id" />
+              <field name="family_id" />
+              <field name="sub_family_id" />
+              <field name="season_id" />
+            </group>
+            <group>
+              <field name="brand_code" />
+              <field name="family_code" />
+              <field name="sub_family_code" />
+              <field name="season_code" />
+            </group>
+          </group>
+          <group>
+            <field name="prefix_mismatch" invisible="1" />
+            <field name="sequence_id" decoration-danger="prefix_mismatch" />
+            <field
+              name="sequence_prefix"
+              string="Sequence Prefix"
+              decoration-danger="prefix_mismatch"
+            />
             <field name="sequence_number_next" />
           </group>
         </sheet>
@@ -25,13 +56,49 @@
     <field name="model">product.code</field>
     <field name="arch" type="xml">
       <list>
+        <header>
+          <button
+            name="action_sync_sequence_prefix"
+            type="object"
+            string="Sync Sequence Prefix"
+            groups="base.group_system"
+          />
+        </header>
         <field name="name" />
         <field name="brand_id" />
         <field name="family_id" />
         <field name="sub_family_id" />
         <field name="season_id" />
+        <field name="prefix_mismatch" column_invisible="1" />
+        <field name="sequence_id" decoration-danger="prefix_mismatch" />
+        <field
+          name="sequence_prefix"
+          string="Sequence Prefix"
+          decoration-danger="prefix_mismatch"
+        />
         <field name="sequence_number_next" />
       </list>
+    </field>
+  </record>
+
+  <record id="product_code_view_search" model="ir.ui.view">
+    <field name="name">product.code.search</field>
+    <field name="model">product.code</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name" />
+        <field name="brand_id" />
+        <field name="family_id" />
+        <field name="sub_family_id" />
+        <field name="season_id" />
+        <field name="sequence_id" />
+        <separator />
+        <filter
+          string="Prefix Mismatch"
+          name="prefix_mismatch"
+          domain="[('prefix_mismatch', '=', True)]"
+        />
+      </search>
     </field>
   </record>
 
