@@ -8,23 +8,37 @@ class ProductProduct(models.Model):
     _inherit = "product.product"
 
     def generate_code(self):
-        product_code = self.env["product.code"]
         for product in self:
             if not product.default_code:
-                prefix = product_code._build_prefix(
-                    product.product_brand_id,
-                    product.family_id,
-                    product.sub_family_id,
-                    product.season_id,
-                )
-                code = product_code.search([("name", "=", prefix)], limit=1)
-                if not code:
-                    code = product_code.create(
-                        {
-                            "brand_id": product.product_brand_id.id,
-                            "family_id": product.family_id.id,
-                            "sub_family_id": product.sub_family_id.id,
-                            "season_id": product.season_id.id,
-                        }
-                    )
-                product.default_code = code.sequence_id.next_by_id()
+                product.default_code = product._get_next_default_code()
+
+    def _get_product_code(self):
+        """The product.code of the product's brand, family, subfamily and
+        season, created if it does not exist yet."""
+        self.ensure_one()
+        product_code = self.env["product.code"]
+        code = product_code.search(
+            [
+                ("brand_id", "=", self.product_brand_id.id),
+                ("family_id", "=", self.family_id.id),
+                ("sub_family_id", "=", self.sub_family_id.id),
+                ("season_id", "=", self.season_id.id),
+            ],
+            limit=1,
+        )
+        if not code:
+            code = product_code.create(
+                {
+                    "brand_id": self.product_brand_id.id,
+                    "family_id": self.family_id.id,
+                    "sub_family_id": self.sub_family_id.id,
+                    "season_id": self.season_id.id,
+                }
+            )
+        return code
+
+    def _get_next_default_code(self):
+        """Next reference of the product's sequence. Hook for other modules
+        that need to change how the reference is built."""
+        self.ensure_one()
+        return self._get_product_code().sequence_id.next_by_id()
