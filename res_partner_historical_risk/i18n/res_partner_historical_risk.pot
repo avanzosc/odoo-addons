@@ -99,6 +99,17 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: res_partner_historical_risk
+#: model:ir.model.fields,help:res_partner_historical_risk.field_res_partner_historical_risk__is_latest
+msgid "Last snapshot of the contact in the company"
+msgstr ""
+
+#. module: res_partner_historical_risk
+#: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__is_latest
+#: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
+msgid "Latest Snapshot"
+msgstr ""
+
+#. module: res_partner_historical_risk
 #: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
 msgid "Partner"
 msgstr ""
@@ -115,6 +126,11 @@ msgid "Res Partner Historical Risk"
 msgstr ""
 
 #. module: res_partner_historical_risk
+#: model:ir.model.fields,help:res_partner_historical_risk.field_res_partner_historical_risk__risk_sum
+msgid "Risk without subtracting the credit policy amount"
+msgstr ""
+
+#. module: res_partner_historical_risk
 #: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__sale_type
 msgid "Sale Order Type"
 msgstr ""
@@ -122,6 +138,16 @@ msgstr ""
 #. module: res_partner_historical_risk
 #: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
 msgid "Sale Type"
+msgstr ""
+
+#. module: res_partner_historical_risk
+#: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__risk_sum
+msgid "Sum of Risk"
+msgstr ""
+
+#. module: res_partner_historical_risk
+#: model:ir.model.constraint,message:res_partner_historical_risk.constraint_res_partner_historical_risk_partner_company_date_uniq
+msgid "There is already a risk snapshot for this contact, company and date."
 msgstr ""
 
 #. module: res_partner_historical_risk
