@@ -6,11 +6,7 @@
     <field name="arch" type="xml">
       <field name="categ_id" position="after">
         <field name="family_id" placeholder="Family" />
-        <field
-          name="sub_family_id"
-          placeholder="Subfamily"
-          domain="[('parent_id', '=', family_id)]"
-        />
+        <field name="sub_family_id" placeholder="Subfamily" />
         <field name="season_id" placeholder="Season" />
         <button
           name="generate_code"

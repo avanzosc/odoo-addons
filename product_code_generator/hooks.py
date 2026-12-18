@@ -120,3 +120,21 @@ def _points_to_product_season(cr, table):
         (table,),
     )
     return bool(cr.fetchone())
+
+
+def prepare_product_code_sequences(cr):
+    """The sequences of the product codes are shared by all the companies
+    and have their own sequence code, so that they are told apart from the
+    other sequences of products. Used on upgrade (18.0.1.0.0)."""
+    if not openupgrade.column_exists(cr, "product_code", "sequence_id"):
+        return
+    openupgrade.logged_query(
+        cr,
+        """
+        UPDATE ir_sequence seq
+        SET company_id = NULL, code = 'product.code'
+        WHERE seq.id IN (
+            SELECT sequence_id FROM product_code WHERE sequence_id IS NOT NULL
+        )
+        """,
+    )

@@ -8,7 +8,11 @@ class ProductTemplate(models.Model):
     _inherit = "product.template"
 
     family_id = fields.Many2one(comodel_name="product.category")
-    sub_family_id = fields.Many2one(comodel_name="product.category", string="Subfamily")
+    sub_family_id = fields.Many2one(
+        comodel_name="product.category",
+        string="Subfamily",
+        domain="[('parent_id', '=', family_id)]",
+    )
     season_id = fields.Many2one(comodel_name="seasonality")
 
     @api.onchange("family_id", "sub_family_id")

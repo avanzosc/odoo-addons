@@ -1,7 +1,7 @@
 # Copyright 2026 Oihane Crucelaegui - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 from odoo.tests.common import TransactionCase
 
@@ -98,6 +98,17 @@ class TestProductCodeSegments(TransactionCase):
             category_form.name = "Given code"
             self.assertEqual(category_form.code, "9")
 
+    def test_season_code_is_filled_from_name(self):
+        with Form(self.env["seasonality"]) as season_form:
+            season_form.name = "25"
+            self.assertEqual(season_form.code, "025")
+            season_form.name = "Renamed"
+            self.assertEqual(season_form.code, "025")
+        with Form(self.env["seasonality"]) as season_form:
+            season_form.code = "999"
+            season_form.name = "Given code"
+            self.assertEqual(season_form.code, "999")
+
     def test_writing_category_code_pads_it(self):
         self.family.code = "9"
         self.assertEqual(self.family.code, "09")
@@ -130,7 +141,8 @@ class TestProductCodeSegments(TransactionCase):
         first = self.code_model.create(dict(vals))
         self.assertEqual(first.name, "07FA05001")
         self.assertEqual(first.sequence_id.name, "07FA05001")
-        self.assertEqual(first.sequence_id.code, "product.product")
+        self.assertEqual(first.sequence_id.code, "product.code")
+        self.assertFalse(first.sequence_id.company_id)
         self.assertEqual(first.sequence_id.implementation, "no_gap")
         self.assertEqual(first.sequence_id.padding, 3)
         self.assertFalse(first.sequence_id.use_date_range)
@@ -158,10 +170,47 @@ class TestProductCodeSegments(TransactionCase):
         self.assertEqual(code.sequence_prefix, "07FA05001")
         self.assertTrue(code.prefix_mismatch)
 
+        old_sequence = code.sequence_id
         code.action_sync_sequence_prefix()
         self.assertFalse(code.prefix_mismatch)
+        self.assertNotEqual(code.sequence_id, old_sequence)
+        self.assertEqual(old_sequence.prefix, "07FA05001")
         self.assertEqual(code.sequence_id.prefix, "07FA05002")
-        self.assertTrue(code.sequence_id.next_by_id().startswith("07FA05002"))
+        self.assertEqual(code.sequence_id.next_by_id(), "07FA05002001")
+
+    def test_sync_reuses_the_sequence_with_the_new_prefix(self):
+        code = self._create_code()
+        other_season = self.env["seasonality"].create(
+            {"name": "Other season", "code": "002"}
+        )
+        other = self._create_code(season_id=other_season.id)
+        other.sequence_number_next = 7
+        other_season.code = "003"
+        self.season.code = "002"
+        # code now builds the prefix of the other code's sequence
+        self.assertEqual(code.name, other.sequence_prefix)
+        self.assertTrue(code.prefix_mismatch)
+        code.action_sync_sequence_prefix()
+        self.assertEqual(code.sequence_id, other.sequence_id)
+        self.assertEqual(code.sequence_id.next_by_id(), "07FA05002007")
+
+    def test_sync_uses_the_sequence_furthest_ahead(self):
+        code = self._create_code()
+        sequence_vals = {
+            "code": "product.code",
+            "company_id": False,
+            "prefix": "07FA05002",
+        }
+        behind = self.env["ir.sequence"].create(
+            dict(sequence_vals, name="Behind", number_next=3)
+        )
+        ahead = self.env["ir.sequence"].create(
+            dict(sequence_vals, name="Ahead", number_next=9)
+        )
+        self.season.code = "2"
+        code.action_sync_sequence_prefix()
+        self.assertEqual(code.sequence_id, ahead)
+        self.assertNotEqual(code.sequence_id, behind)
 
     def test_search_prefix_mismatch(self):
         code = self._create_code()
@@ -174,7 +223,29 @@ class TestProductCodeSegments(TransactionCase):
         code.action_sync_sequence_prefix()
         self.assertNotIn(code, search([("prefix_mismatch", "=", True)]))
 
-    def test_sync_keeps_the_name_of_a_custom_sequence(self):
+    def test_search_prefix_mismatch_rejects_other_operators(self):
+        with self.assertRaises(UserError):
+            self.code_model.search([("prefix_mismatch", ">", True)])
+
+    def test_sequences_of_other_codes_or_companies_are_not_used(self):
+        prefix = "07FA05001"
+        other_code = self.env["ir.sequence"].create(
+            {"name": prefix, "code": "product.product", "prefix": prefix}
+        )
+        company_sequence = self.env["ir.sequence"].create(
+            {
+                "name": prefix,
+                "code": "product.code",
+                "company_id": self.env.company.id,
+                "prefix": prefix,
+            }
+        )
+        sequence = self._create_code().sequence_id
+        self.assertNotIn(sequence, other_code | company_sequence)
+        self.assertEqual(sequence.code, "product.code")
+        self.assertFalse(sequence.company_id)
+
+    def test_sync_leaves_a_custom_sequence_untouched(self):
         sequence = self.env["ir.sequence"].create(
             {"name": "Custom sequence", "code": "product.product", "prefix": "X"}
         )
@@ -184,27 +255,42 @@ class TestProductCodeSegments(TransactionCase):
         self.assertEqual(code.name, "070000000")
         self.assertTrue(code.prefix_mismatch)
         code.action_sync_sequence_prefix()
-        self.assertEqual(sequence.prefix, "070000000")
+        self.assertEqual(code.sequence_id.prefix, "070000000")
+        self.assertEqual(sequence.prefix, "X")
         self.assertEqual(sequence.name, "Custom sequence")
 
-    def test_same_prefix_from_other_segments_gets_its_own_sequence(self):
+    def test_same_prefix_from_other_segments_shares_the_sequence(self):
         # A brand with the default code builds the same prefix as no brand
         brand = self.env["product.brand"].create(
             {"name": "Default code brand", "code": "00"}
         )
         first = self._create_code(brand_id=False)
         second = self._create_code(brand_id=brand.id)
-        self.assertNotEqual(second.sequence_id, first.sequence_id)
-        self.assertEqual(second.sequence_id.prefix, first.sequence_id.prefix)
+        self.assertEqual(second.sequence_id, first.sequence_id)
+        references = {
+            first.sequence_id.next_by_id(),
+            second.sequence_id.next_by_id(),
+        }
+        self.assertEqual(references, {"00FA05001001", "00FA05001002"})
 
-    def test_brand_and_season_codes_are_unique(self):
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            self.env["product.brand"].create({"name": "Same code", "code": "07"})
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            self.env["seasonality"].create({"name": "Same code", "code": "1"})
-        brand = self.env["product.brand"].create({"name": "Other", "code": "08"})
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            brand.code = "07"
+    def test_codes_created_together_share_the_sequence(self):
+        brand = self.env["product.brand"].create(
+            {"name": "Default code brand", "code": "00"}
+        )
+        codes = self.code_model.create(
+            [
+                {"season_id": self.season.id},
+                {"brand_id": brand.id, "season_id": self.season.id},
+            ]
+        )
+        self.assertEqual(len(codes.sequence_id), 1)
+
+    def test_seasons_with_the_same_code_share_the_sequence(self):
+        season = self.env["seasonality"].create({"name": "Same code", "code": "1"})
+        first = self._create_code()
+        second = self._create_code(season_id=season.id)
+        self.assertEqual(second.name, first.name)
+        self.assertEqual(second.sequence_id, first.sequence_id)
 
     def test_default_codes_can_be_repeated(self):
         brands = self.env["product.brand"].create(
@@ -225,27 +311,6 @@ class TestProductCodeSegments(TransactionCase):
             ]
         )
         self.assertEqual(categories.mapped("code"), ["00", "00"])
-
-    def test_category_code_is_unique_among_siblings(self):
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            self.env["product.category"].create(
-                {"name": "Same code", "code": "05", "parent_id": self.family.id}
-            )
-        other_family = self.env["product.category"].create(
-            {"name": "Other family", "code": "FB"}
-        )
-        subfamily = self.env["product.category"].create(
-            {"name": "Same code", "code": "05", "parent_id": other_family.id}
-        )
-        self.assertEqual(subfamily.code, "05")
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            subfamily.parent_id = self.family
-
-    def test_sequence_cannot_be_shared(self):
-        first = self._create_code()
-        brand = self.env["product.brand"].create({"name": "Other brand", "code": "08"})
-        with self.assertRaises(ValidationError), self.env.cr.savepoint():
-            self._create_code(brand_id=brand.id, sequence_id=first.sequence_id.id)
 
     def test_sequence_of_a_deleted_code_is_reused(self):
         code = self._create_code()
