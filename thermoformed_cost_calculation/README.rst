@@ -7,6 +7,7 @@ Thermoformed Cost Calculation
 ==============================
 
 * New object to calculate thermoformed cost.
+* New field Frame in BoM operations, filtered by the operation's work center.
 
 Bug Tracker
 ===========
