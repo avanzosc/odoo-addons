@@ -11,10 +11,12 @@
     "depends": [
         "account",
         "res_partner_risk_menu",
+        "sale_order_type",
     ],
     "data": [
         "security/ir.model.access.csv",
         "security/res_partner_historical_risk_security.xml",
+        "data/ir_cron.xml",
         "views/res_partner_historical_risk_view.xml",
         "views/res_partner_view.xml",
     ],
