@@ -22,7 +22,8 @@ Features
 - Read-only historical records (no manual edition allowed).
 - Dedicated list and search views for analysis.
 - Grouping by Partner and Date in search view.
-- Pivot support for risk analysis.
+- Pivot support for risk analysis, by day.
+- "Latest Snapshot" filter, active by default, so that amounts of different dates are not added together. Remove it to see the whole history.
 - Menu entry under Accounting Receivables for easy access.
 
 Data Model
@@ -31,15 +32,18 @@ Data Model
 **res.partner.historical.risk**
 
 - Partner (partner_id): Related contact.
-- Company (company_id): Related company (inherited from partner).
+- Company (company_id): Company whose risk is stored. Shared partners get one snapshot per company.
+- Commercial Entity (commercial_partner_id) and Sale Order Type (sale_type): Values at the snapshot date; later changes in the partner do not modify them.
 - Date (date): Snapshot date.
-- Risk Total Amount (risk_total_amount): Total risk amount.
+- Sum of Risk (risk_sum): Risk without subtracting the credit policy amount.
+- Risk Total Amount (risk_total_amount): Sum of risk minus the credit policy amount.
 - Credit Policy Amount (credit_policy_amount): Credit policy amount.
 
 Security
 --------
 
-- Access rights restricted to Accounting Users.
+- Read-only access for Accounting Users and Accounting Administrators. Only they can generate snapshots manually.
+- Deleting a partner also deletes its snapshots.
 - Multi-company record rule applied:
   - Users can only see records belonging to their companies.
   - Records without company are also allowed.
@@ -48,7 +52,9 @@ Automation
 ----------
 
 - Cron job (`cron_create_historical_risk`) runs weekly.
-- Generates historical snapshots for all active partners.
+- Generates historical snapshots, in each company, for active commercial partners with risk or credit policy. When a partner stops having them, one last snapshot with 0 is stored.
+- There is only one snapshot per partner, company and day: if it already exists, it is updated.
+- Changes made to the scheduled action are kept when the module is updated.
 
 - Server action available in partner views:
   - Allows manual creation of historical risk for selected partners.

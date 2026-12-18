@@ -8,7 +8,9 @@
         <field name="partner_id" />
         <field name="commercial_partner_id" />
         <field name="sale_type" />
+        <field name="company_id" groups="base.group_multi_company" />
         <field name="date" />
+        <field name="risk_sum" />
         <field name="credit_policy_amount" />
         <field name="risk_total_amount" />
       </list>
@@ -24,10 +26,12 @@
         <field name="commercial_partner_id" />
         <field name="sale_type" />
         <filter
-          string="With Risk"
-          name="with_risk"
-          domain="[('risk_total_amount', '!=', 0)]"
+          string="Latest Snapshot"
+          name="latest"
+          domain="[('is_latest', '=', True)]"
         />
+        <separator />
+        <filter string="With Risk" name="with_risk" domain="[('risk_sum', '!=', 0)]" />
         <group expand="0" string="Group By">
           <filter string="Partner" name="partner" context="{'group_by':'partner_id'}" />
           <filter
@@ -52,6 +56,8 @@
     <field name="arch" type="xml">
       <pivot string="Historical Risk">
         <field name="commercial_partner_id" />
+        <field name="date" type="col" interval="day" />
+        <field name="risk_sum" type="measure" />
         <field name="credit_policy_amount" type="measure" />
         <field name="risk_total_amount" type="measure" />
       </pivot>
@@ -66,7 +72,7 @@
     <field name="view_id" ref="res_partner_historical_risk_tree_view" />
     <field name="domain">[]</field>
     <field name="context">
-            {'search_default_commercial_partner': 1}
+            {'search_default_commercial_partner': 1, 'search_default_latest': 1}
         </field>
   </record>
 

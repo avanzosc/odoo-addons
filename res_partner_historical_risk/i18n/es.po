@@ -99,6 +99,17 @@ msgid "Last Updated on"
 msgstr "Actualizado el"
 
 #. module: res_partner_historical_risk
+#: model:ir.model.fields,help:res_partner_historical_risk.field_res_partner_historical_risk__is_latest
+msgid "Last snapshot of the contact in the company"
+msgstr "Último registro del contacto en la compañía"
+
+#. module: res_partner_historical_risk
+#: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__is_latest
+#: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
+msgid "Latest Snapshot"
+msgstr "Último registro"
+
+#. module: res_partner_historical_risk
 #: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
 msgid "Partner"
 msgstr "Contacto"
@@ -115,6 +126,11 @@ msgid "Res Partner Historical Risk"
 msgstr "Riesgo histórico de clientes"
 
 #. module: res_partner_historical_risk
+#: model:ir.model.fields,help:res_partner_historical_risk.field_res_partner_historical_risk__risk_sum
+msgid "Risk without subtracting the credit policy amount"
+msgstr "Riesgo sin restar el importe de la póliza de crédito"
+
+#. module: res_partner_historical_risk
 #: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__sale_type
 msgid "Sale Order Type"
 msgstr "Tipo"
@@ -123,6 +139,16 @@ msgstr "Tipo"
 #: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
 msgid "Sale Type"
 msgstr "Tipo"
+
+#. module: res_partner_historical_risk
+#: model:ir.model.fields,field_description:res_partner_historical_risk.field_res_partner_historical_risk__risk_sum
+msgid "Sum of Risk"
+msgstr "Suma de riesgo"
+
+#. module: res_partner_historical_risk
+#: model:ir.model.constraint,message:res_partner_historical_risk.constraint_res_partner_historical_risk_partner_company_date_uniq
+msgid "There is already a risk snapshot for this contact, company and date."
+msgstr "Ya existe un registro de riesgo para este contacto, compañía y fecha."
 
 #. module: res_partner_historical_risk
 #: model_terms:ir.ui.view,arch_db:res_partner_historical_risk.res_partner_historical_risk_search_view
