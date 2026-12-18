@@ -5,10 +5,15 @@
     inherit_id="sale.report_saleorder_document"
   >
     <td name="td_name" position="attributes">
-      <attribute name="t-if">not doc.is_repair</attribute>
+      <attribute
+        name="t-if"
+      >not doc.is_repair or not line.product_to_repair_id</attribute>
     </td>
     <td name="td_name" position="after">
-      <td t-if="doc.is_repair" name="td_name_product_repair">
+      <td
+        t-if="doc.is_repair and line.product_to_repair_id"
+        name="td_name_product_repair"
+      >
         <span t-field="line.product_to_repair_id" />
       </td>
     </td>
