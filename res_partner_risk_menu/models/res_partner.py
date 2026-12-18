@@ -21,6 +21,7 @@ class ResPartner(models.Model):
         "risk_account_amount",
         "risk_account_amount_unpaid",
     )
+    @api.depends_context("company")
     def _compute_risk_sum(self):
         for partner in self:
             partner.risk_sum = (
@@ -41,6 +42,7 @@ class ResPartner(models.Model):
         "risk_account_amount_unpaid",
         "credit_policy_amount",
     )
+    @api.depends_context("company")
     def _compute_risk_total_amount(self):
         for partner in self:
             partner.risk_total_amount = (
