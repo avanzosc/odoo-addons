@@ -25,47 +25,24 @@ class ProductCategory(models.Model):
             self.code = self.name[:2].rjust(2, "0")
 
     @api.model
-    def _check_code_size(self, code):
-        if code and len(code) > 2:
+    def _prepare_code(self, vals):
+        """Pad the code to 2 characters with zeros on the left. Longer codes
+        are rejected here: Odoo would cut them to the field size without
+        warning."""
+        code = vals.get("code") or ""
+        if len(code) > 2:
             raise ValidationError(
-                _("Code must be 2-character long. Please enter a correct one.")
+                _("The category code %(code)s must have 2 characters.", code=code)
             )
-
-    @api.constrains("code", "parent_id")
-    def _check_code_unique(self):
-        """Families (and the subfamilies of a family) build different
-        prefixes: the code is unique among the categories with the same
-        parent. "00" is left out: it is the default code, the same one used
-        for products without a family or subfamily."""
-        for category in self.filtered(lambda c: c.code and c.code != "00"):
-            other = self.search(
-                [
-                    ("id", "!=", category.id),
-                    ("parent_id", "=", category.parent_id.id),
-                    ("code", "=", category.code),
-                ],
-                limit=1,
-            )
-            if other:
-                raise ValidationError(
-                    _(
-                        "The code %(code)s is already used by the category "
-                        "%(other)s, which has the same parent category.",
-                        code=category.code,
-                        other=other.display_name,
-                    )
-                )
+        vals["code"] = code.rjust(2, "0")
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("code"):
-                self._check_code_size(vals["code"])
-                vals["code"] = vals["code"].rjust(2, "0")
+            self._prepare_code(vals)
         return super().create(vals_list)
 
     def write(self, vals):
-        if vals.get("code"):
-            self._check_code_size(vals["code"])
-            vals["code"] = vals["code"].rjust(2, "0")
+        if "code" in vals:
+            self._prepare_code(vals)
         return super().write(vals)

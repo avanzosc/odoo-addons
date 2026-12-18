@@ -20,7 +20,11 @@ class ProductCode(models.Model):
     brand_code = fields.Char(string="Brand Code", related="brand_id.code")
     family_id = fields.Many2one(comodel_name="product.category")
     family_code = fields.Char(string="Family Code", related="family_id.code")
-    sub_family_id = fields.Many2one(comodel_name="product.category", string="Subfamily")
+    sub_family_id = fields.Many2one(
+        comodel_name="product.category",
+        string="Subfamily",
+        domain="[('parent_id', '=', family_id)]",
+    )
     sub_family_code = fields.Char(string="Subfamily Code", related="sub_family_id.code")
     season_id = fields.Many2one(comodel_name="seasonality")
     season_code = fields.Char(string="Season Code", related="season_id.code")
@@ -65,24 +69,6 @@ class ProductCode(models.Model):
                     )
                 )
 
-    @api.constrains("sequence_id")
-    def _check_unique_sequence(self):
-        for code in self:
-            other = self.search(
-                [("id", "!=", code.id), ("sequence_id", "=", code.sequence_id.id)],
-                limit=1,
-            )
-            if other:
-                raise ValidationError(
-                    _(
-                        "The sequence %(sequence)s is already used by the "
-                        "product code %(code)s. Each product code needs its "
-                        "own sequence.",
-                        sequence=code.sequence_id.display_name,
-                        code=other.display_name,
-                    )
-                )
-
     @api.depends(
         "brand_id",
         "brand_id.code",
@@ -123,19 +109,41 @@ class ProductCode(models.Model):
         return [("id", "not in", mismatched.ids)]
 
     def action_sync_sequence_prefix(self):
-        """Set the prefix built from the codes as the prefix of the
-        sequence, so that new references use the current codes. The
-        sequence name follows when it was the old prefix."""
+        """Move the codes to a sequence with the prefix built from their
+        segment codes, so that new references use the current codes. The
+        old sequence is left as it is: other codes may use it, and it keeps
+        its counter in case its prefix is used again."""
         for code in self.filtered("prefix_mismatch"):
-            prefix = self._build_prefix(
-                code.brand_id, code.family_id, code.sub_family_id, code.season_id
-            )
-            sequence = code.sequence_id.sudo()
-            vals = {"prefix": prefix}
-            if sequence.name == sequence.prefix:
-                vals["name"] = prefix
-            sequence.write(vals)
+            code.sequence_id = self._get_or_create_sequence(code.name)
         return True
+
+    @api.model
+    def _get_or_create_sequence(self, prefix):
+        """Sequence of product references with this prefix, shared by all
+        the codes that build it and by all the companies. When there are
+        several, the one furthest ahead is used, so that no reference is
+        repeated. Created when there is none."""
+        sequence_model = self.env["ir.sequence"].sudo()
+        sequence = sequence_model.search(
+            [
+                ("code", "=", "product.code"),
+                ("company_id", "=", False),
+                ("prefix", "=", prefix),
+            ],
+            order="number_next desc, id",
+            limit=1,
+        )
+        return sequence or sequence_model.create(
+            {
+                "name": prefix,
+                "code": "product.code",
+                "company_id": False,
+                "implementation": "no_gap",
+                "prefix": prefix,
+                "padding": 3,
+                "use_date_range": False,
+            }
+        )
 
     @api.depends("sequence_id.use_date_range", "sequence_id.number_next_actual")
     def _compute_sequence_number_next(self):
@@ -179,32 +187,9 @@ class ProductCode(models.Model):
             season = self.env["seasonality"].browse(vals.get("season_id"))
             prefixes[index] = self._build_prefix(brand, family, sub_family, season)
 
-        if prefixes:
-            # Reuse the sequences named after the prefix that no product
-            # code uses (e.g. left by a deleted code), never a used one.
-            sequence_model = self.env["ir.sequence"].sudo()
-            candidates = sequence_model.search(
-                [
-                    ("code", "=", "product.product"),
-                    ("name", "in", list(set(prefixes.values()))),
-                ]
-            )
-            used = (
-                self.sudo().search([("sequence_id", "in", candidates.ids)]).sequence_id
-            )
-            free = {}
-            for sequence in candidates - used:
-                free.setdefault(sequence.name, sequence)
-            for index, prefix in prefixes.items():
-                sequence = free.pop(prefix, None) or sequence_model.create(
-                    {
-                        "name": prefix,
-                        "code": "product.product",
-                        "implementation": "no_gap",
-                        "prefix": prefix,
-                        "padding": 3,
-                        "use_date_range": False,
-                    }
-                )
-                vals_list[index]["sequence_id"] = sequence.id
+        sequences = {}
+        for index, prefix in prefixes.items():
+            if prefix not in sequences:
+                sequences[prefix] = self._get_or_create_sequence(prefix)
+            vals_list[index]["sequence_id"] = sequences[prefix].id
         return super().create(vals_list)
