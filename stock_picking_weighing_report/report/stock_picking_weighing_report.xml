@@ -155,8 +155,8 @@
                 </td>
                 <td class="text-center">
                   <span
-                    t-if="move.gross_weight"
-                    t-field="move.gross_weight"
+                    t-if="move.deca_weight"
+                    t-field="move.deca_weight"
                     t-options="{'widget': 'float', 'precision': 1}"
                   />
                 </td>
