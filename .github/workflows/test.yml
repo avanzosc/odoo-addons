@@ -1,0 +1,121 @@
+name: tests
+
+# Install and run the tests of the addons changed in a PR (or in a push to
+# 18.0). Dependencies are taken from this repository, the other avanzosc
+# repositories with a 18.0 branch, Odoo core and OCA (PyPI / OCA
+# wheelhouse). Addons that need Odoo Enterprise or private addons are skipped
+# and reported in the job summary.
+
+on:
+  pull_request:
+    branches:
+      - "18.0*"
+  push:
+    branches:
+      - "18.0"
+  workflow_dispatch:
+    inputs:
+      addons:
+        description: "Addons to test, comma separated"
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    container: ghcr.io/oca/oca-ci/py3.10-odoo18.0:latest
+    name: test with Odoo
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: odoo
+        ports:
+          - 5432:5432
+    defaults:
+      run:
+        # The container default shell is sh (dash), without pipefail.
+        shell: bash
+    env:
+      ODOO_SERIES: "18.0"
+      AVANZOSC_REPOS: >-
+        odoo-addons sale-addons mrp-addons crm-addons hr-addons
+        project-addons mrp-repair-addons
+      EXTRA_ADDONS_DIR: /tmp/avanzosc
+      INIT_EXTRA_ARGS: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compute diff base
+        run: |
+          git config --global --add safe.directory "$PWD"
+          case "${{ github.event_name }}" in
+            pull_request)
+              # The checked out commit is the merge of the PR into its base.
+              echo "DIFF_BASE=HEAD^1" >> "$GITHUB_ENV" ;;
+            push)
+              BEFORE="${{ github.event.before }}"
+              if git fetch --depth=1 origin "$BEFORE" 2>/dev/null; then
+                echo "DIFF_BASE=$BEFORE" >> "$GITHUB_ENV"
+              else
+                echo "DIFF_BASE=HEAD^1" >> "$GITHUB_ENV"
+              fi ;;
+          esac
+      - name: Clone other avanzosc repositories
+        run: |
+          mkdir -p "$EXTRA_ADDONS_DIR"
+          this_repo="${GITHUB_REPOSITORY#*/}"
+          extra=""
+          for repo in $AVANZOSC_REPOS; do
+            [ "$repo" = "$this_repo" ] && continue
+            url="https://github.com/avanzosc/${repo}"
+            if git ls-remote --exit-code --heads "$url" "$ODOO_SERIES" >/dev/null; then
+              git clone --quiet --depth 1 --branch "$ODOO_SERIES" "$url" "$EXTRA_ADDONS_DIR/${repo}"
+              extra="$extra --extra-dir $EXTRA_ADDONS_DIR/${repo}"
+            fi
+          done
+          echo "EXTRA_DIR_ARGS=$extra" >> "$GITHUB_ENV"
+      - name: Install addons and dependencies
+        env:
+          ADDONS_INPUT: ${{ github.event.inputs.addons }}
+        run: |
+          python .github/scripts/ci_prepare_addons.py \
+            --repo-dir . $EXTRA_DIR_ARGS \
+            --diff-base "${DIFF_BASE:-}" \
+            --addons "${ADDONS_INPUT:-}"
+          cat "$ODOO_RC"
+      - name: Initialize test db
+        if: env.TEST_ADDONS != ''
+        run: |
+          set -o pipefail
+          oca_wait_for_postgres
+          unbuffer odoo -d "$PGDATABASE" -i "$DEP_ADDONS" $INIT_EXTRA_ARGS \
+            --http-interface=127.0.0.1 --stop-after-init 2>&1 | tee /tmp/init.log
+      - name: Run tests
+        if: env.TEST_ADDONS != ''
+        run: |
+          set -o pipefail
+          unbuffer odoo -d "$PGDATABASE" -i "$TEST_ADDONS" --test-enable \
+            --http-interface=127.0.0.1 --stop-after-init 2>&1 | tee /tmp/test.log
+          # Fail also on errors logged without a non zero exit code.
+          if grep -E " (ERROR|CRITICAL) " /tmp/test.log; then
+            echo "::error::Errors found in the Odoo log"
+            exit 1
+          fi
+      - name: Upload screenshots from JS tests
+        uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: Screenshots of failed JS tests
+          path: /tmp/odoo_tests/
+          if-no-files-found: ignore

@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 import base64
+import datetime
 import logging
 import os
 import threading
@@ -23,13 +24,14 @@ except ImportError:
 
 try:
     import xlrd
-
-    try:
-        from xlrd import xlsx
-    except ImportError:
-        xlsx = None
 except ImportError:
-    xlrd = xlsx = None
+    xlrd = None
+
+try:
+    import openpyxl
+    from openpyxl.utils.datetime import to_excel
+except ImportError:
+    openpyxl = to_excel = None
 
 IMPORT_STATUS = [
     ("draft", "Draft"),
@@ -44,8 +46,8 @@ FILE_TYPE_DICT = {
     "application/vnd.ms-excel": ("xls", xlrd, "xlrd"),
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (
         "xlsx",
-        xlsx,
-        "xlrd >= 1.0.0",
+        openpyxl,
+        "openpyxl",
     ),
 }
 EXTENSIONS = {
@@ -86,14 +88,42 @@ def convert2bool(value, default=False):
     return bool(value)
 
 
+def convert2xlrd(value):
+    """Convert a cell value read with openpyxl into the value xlrd would
+    return, so wizards work the same with XLS and XLSX files:
+      - empty cells: "" instead of None
+      - numbers: float
+      - dates and times: Excel serial number (always 1900 date system, so
+        datemode is 0)
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(
+        value,
+        datetime.datetime | datetime.date | datetime.time | datetime.timedelta,
+    ):
+        return float(to_excel(value))
+    return value
+
+
 def convert2date(value, datemode=0, timezone_name="UTC"):
-    try:
-        date_value = xlrd.xldate.xldate_as_datetime(value, datemode)
-    except TypeError:
+    if isinstance(value, datetime.datetime):
+        date_value = value
+    elif isinstance(value, datetime.date):
+        date_value = datetime.datetime.combine(value, datetime.time())
+    else:
         try:
-            date_value = fields.Datetime.to_datetime(value)
-        except ValueError:
-            date_value = False
+            date_value = xlrd.xldate.xldate_as_datetime(value, datemode)
+        except (TypeError, AttributeError):
+            # not an Excel number (or xlrd not installed): try as text
+            try:
+                date_value = fields.Datetime.to_datetime(value)
+            except (TypeError, ValueError):
+                date_value = False
     if date_value and timezone_name:
         timezone = pytz.timezone(timezone_name)
         date_value = timezone.localize(date_value).astimezone(pytz.UTC)
@@ -188,15 +218,125 @@ class BaseImport(models.AbstractModel):
             }
         return False
 
+    def _get_row_value(self, row_values, column_name, source_name=None, default=False):
+        self.ensure_one()
+        if source_name is None:
+            source_name = column_name
+        return row_values.get(column_name, row_values.get(source_name, default))
+
+    def _get_required_columns(self):
+        """Hook to define the columns that must be present in the file header.
+
+        Each element can be:
+          - a string with the column name, e.g. ``"Name"``
+          - a tuple/list with alternative names for the same column, so it is
+            enough that one of them is present, e.g. ``("Product", "Code")``.
+            This matches the ``column_name``/``source_name`` pair used in
+            ``_get_row_value``.
+
+        :return: list of required columns
+        """
+        self.ensure_one()
+        return []
+
+    def _check_header(self, header, required_columns=None, sheet_name=False):
+        """Check that the file header contains every required column. Even if
+        the file can be read, raise an error when the header is not correct.
+
+        :param header: iterable with the column names read from the file
+        :param required_columns: list of required columns, with the same
+            format as ``_get_required_columns``. If not given,
+            ``_get_required_columns`` is used.
+        :param sheet_name: name of the sheet being read, shown in the error
+        :raise ValidationError: if any required column is missing
+        """
+        self.ensure_one()
+        if required_columns is None:
+            required_columns = self._get_required_columns()
+        if not required_columns:
+            return True
+        header_columns = {
+            column for column in (header or []) if column not in (None, "")
+        }
+        missing_columns = []
+        for required_column in required_columns:
+            if isinstance(required_column, str):
+                required_column = (required_column,)
+            if not any(column in header_columns for column in required_column):
+                missing_columns.append(" / ".join(required_column))
+        if missing_columns:
+            message = _(
+                "The file header is incorrect.\nMissing columns: %(columns)s"
+            ) % {"columns": ", ".join(missing_columns)}
+            if sheet_name:
+                message = _("Sheet '%(sheet)s': %(message)s") % {
+                    "sheet": sheet_name,
+                    "message": message,
+                }
+            raise ValidationError(message)
+        return True
+
+    def _convert_row_date(self, value, column_name, log_infos, datemode=False):
+        if not value:
+            return False
+        date_value = convert2date(value, datemode=datemode)
+        if not date_value:
+            log_infos.append(
+                _("%(column)s: could not read date '%(value)s'.")
+                % {"column": column_name, "value": value}
+            )
+            return False
+        return date_value.date()
+
+    def _convert_row_number(self, value, column_name, log_infos, integer=False):
+        """Read a numeric cell, accepting a decimal comma ("12,50") and
+        thousands separators ("1.234,50" or "1,234.50"). Return None for an
+        empty cell, so the field default applies, and log unreadable values."""
+        if value is None or value is False or value == "":
+            return None
+        if isinstance(value, int | float):
+            number = value
+        else:
+            text = str(value).strip().replace(" ", "")
+            if not text:
+                return None
+            if "," in text and "." in text:
+                if text.rfind(",") > text.rfind("."):
+                    text = text.replace(".", "").replace(",", ".")
+                else:
+                    text = text.replace(",", "")
+            else:
+                text = text.replace(",", ".")
+            try:
+                number = float(text)
+            except ValueError:
+                log_infos.append(
+                    _("%(column)s: could not read number '%(value)s'.")
+                    % {"column": column_name, "value": value}
+                )
+                return None
+        if integer:
+            if number != int(number):
+                log_infos.append(
+                    _("%(column)s: '%(value)s' is not a whole number.")
+                    % {"column": column_name, "value": value}
+                )
+                return None
+            return int(number)
+        return number
+
     def _read_csv(self):
         lines = []
         import_file = BytesIO(base64.decodebytes(self.data))
-        file_read = StringIO(import_file.read().decode())
+        # "utf-8-sig" removes the BOM added by Excel, otherwise the first
+        # column name would not match (e.g. "﻿Name" instead of "Name")
+        file_read = StringIO(import_file.read().decode("utf-8-sig"))
         dialect = csv.Sniffer().sniff(file_read.read(2048))
         file_read.seek(0)
         reader = csv.DictReader(
             file_read, quotechar=dialect.quotechar, delimiter=dialect.delimiter
         )
+        self._check_header(reader.fieldnames)
         for entry in reader:
             line_data = self._get_line_values(entry)
             if line_data:
@@ -212,6 +352,7 @@ class BaseImport(models.AbstractModel):
             if not sheet.nrows:
                 continue
             keys = [c.value for c in sheet.row(0)]
+            self._check_header(keys, sheet_name=sheet_name)
             for counter in range(1, sheet.nrows):
                 row_values = sheet.row_values(counter, 0, end_colx=sheet.ncols)
                 values = dict(zip(keys, row_values, strict=False))
@@ -220,8 +361,32 @@ class BaseImport(models.AbstractModel):
                     lines.append((0, 0, line_data))
         return lines
 
-    # use the same method for xlsx and xls files
-    _read_xlsx = _read_xls
+    def _read_xlsx(self):
+        lines = []
+        # data_only: read the value of formulas, not the formula itself
+        workbook = openpyxl.load_workbook(
+            BytesIO(base64.decodebytes(self.data)), read_only=True, data_only=True
+        )
+        try:
+            for sheet in workbook.worksheets:
+                rows = sheet.iter_rows(values_only=True)
+                header = next(rows, None)
+                if not header or all(cell in (None, "") for cell in header):
+                    continue
+                keys = [convert2xlrd(cell) for cell in header]
+                self._check_header(keys, sheet_name=sheet.title)
+                for row in rows:
+                    row_values = [convert2xlrd(cell) for cell in row]
+                    # pad short rows, xlrd always returns every column
+                    row_values += [""] * (len(keys) - len(row_values))
+                    values = dict(zip(keys, row_values, strict=False))
+                    # dates are converted with the 1900 date system
+                    line_data = self._get_line_values(values, datemode=0)
+                    if line_data:
+                        lines.append((0, 0, line_data))
+        finally:
+            workbook.close()
+        return lines
 
     def _read_file(
         self,
@@ -239,6 +404,9 @@ class BaseImport(models.AbstractModel):
         if handler:
             try:
                 return getattr(self, "_read_" + file_extension)()
+            except UserError:
+                # file could be read but its content is not valid (e.g. header)
+                raise
             except Exception:
                 _logger.warning(
                     "Failed to read file '%s' using guessed mimetype %s",
@@ -255,6 +423,8 @@ class BaseImport(models.AbstractModel):
             if ext in EXTENSIONS:
                 try:
                     return getattr(self, "_read_" + ext[1:])()
+                except UserError:
+                    raise
                 except Exception:
                     _logger.warning(
                         "Failed to read file '%s' using file extension", self.filename
