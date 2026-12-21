@@ -14,6 +14,13 @@ class StockMove(models.Model):
         compute="_compute_price_unit_cost",
         default=0.0,
     )
+    estimated_cost = fields.Float(
+        digits="Product Price",
+        store=True,
+        copy=False,
+        compute="_compute_price_unit_cost",
+        default=0.0,
+    )
     cost = fields.Float(
         digits="Product Price",
         store=True,
@@ -22,7 +29,7 @@ class StockMove(models.Model):
         default=0.0,
     )
 
-    @api.depends("quantity", "move_line_ids", "move_line_ids.cost")
+    @api.depends("quantity", "product_uom_qty", "move_line_ids", "move_line_ids.cost")
     def _compute_price_unit_cost(self):
         for move in self:
             cost = sum(move.mapped("move_line_ids.cost"))
@@ -31,3 +38,5 @@ class StockMove(models.Model):
                 move.price_unit_cost = cost / move.quantity
             else:
                 move.price_unit_cost = 0.0
+            if move.price_unit_cost and move.product_uom_qty:
+                move.estimated_cost = move.product_uom_qty * move.price_unit_cost
