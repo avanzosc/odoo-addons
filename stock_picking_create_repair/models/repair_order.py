@@ -71,8 +71,8 @@ class RepairOrder(models.Model):
         string="Untaxed Amount",
         copy=False,
         store=True,
-        currency_field="currency_id",
-        related="invoice_id.amount_untaxed",
+        currency_field="company_currency_id",
+        related="lines_amount_untaxed",
     )
     company_currency_id = fields.Many2one(
         string="Company Currency", related="company_id.currency_id"
