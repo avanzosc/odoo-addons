@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="res_config_settings_view_form" model="ir.ui.view">
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="account.res_config_settings_view_form" />
+    <field name="arch" type="xml">
+      <block name="fiscal_localization_setting_container" position="before">
+        <block title="DECA" name="invoice_deca_container">
+          <setting string="DECA" help="Show DECA information in invoices">
+            <field name="show_deca_invoice" />
+          </setting>
+        </block>
+      </block>
+    </field>
+  </record>
+</odoo>
