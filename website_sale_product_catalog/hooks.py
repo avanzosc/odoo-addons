@@ -3,33 +3,16 @@
 
 import logging
 
-from odoo.tools.sql import column_exists, table_exists
+from openupgradelib import openupgrade
 
 _logger = logging.getLogger(__name__)
 
 
 def post_init_hook(env):
-    cr = env.cr
-
-    if not table_exists(cr, "product_catalog_web"):
-        return
-
-    if not column_exists(cr, "product_catalog_web", "visible_slider"):
-        return
-
-    _logger.info(
-        "website_sale_product_catalog: copying is_published "
-        "from product_catalog_web -> product_catalog"
-    )
-    cr.execute(
-        """
-        UPDATE product_catalog pc
-           SET is_published = old.visible_slider
-          FROM product_catalog_web old
-         WHERE old.id = pc.id
-        """
-    )
-    _logger.info(
-        "website_sale_product_catalog: updated is_published on %d catalogs",
-        cr.rowcount,
-    )
+    if openupgrade.column_exists(env.cr, "product_catalog", "visible_slider"):
+        openupgrade.logged_query(
+            env.cr,
+            """
+            UPDATE product_catalog SET is_published = visible_slider;
+            """,
+        )

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="stock_valuation_layer_tree" model="ir.ui.view">
+    <field name="model">stock.valuation.layer</field>
+    <field name="inherit_id" ref="stock_account.stock_valuation_layer_tree" />
+    <field name="arch" type="xml">
+      <field name="unit_cost" position="attributes">
+        <attribute name="groups">product_cost_security.group_product_cost</attribute>
+      </field>
+      <field name="value" position="attributes">
+        <attribute name="groups">product_cost_security.group_product_cost</attribute>
+      </field>
+    </field>
+  </record>
+</odoo>
