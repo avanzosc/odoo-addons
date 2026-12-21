@@ -144,14 +144,14 @@ class ResCompany(models.Model):
 
     barcode_prefix = fields.Integer(
         string="Company barcode prefix",
-        help="Used by barcode generator. The number must have 7 digits as maximun",
+        help="Used by barcode generator. The number must have 7 digits as maximum",
     )
     include_attributes = fields.Boolean(string="Include attributes in the product code")
 
     @api.onchange("barcode_prefix")
     def _onchange_barcode_prefix(self):
         if self.barcode_prefix > 9999999:
-            raise UserError(_("The barcode prefix must have 7 digits as maximun."))
+            raise UserError(_("The barcode prefix must have 7 digits as maximum."))
 
 
 class ProductBrand(models.Model):

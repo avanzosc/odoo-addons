@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="view_picking_form" model="ir.ui.view">
+    <field name="model">stock.picking</field>
+    <field name="inherit_id" ref="stock.view_picking_form" />
+    <field name="arch" type="xml">
+      <field name="date_done" position="after">
+        <label for="weighing_start_date" />
+        <div name="weighing_start_date_div" class="o_row">
+          <field name="weighing_start_date" />
+          <span invisible="not weighing_start_date">·</span>
+          <field
+            name="weighing_start_hour"
+            widget="float_time"
+            invisible="not weighing_start_date"
+          />
+        </div>
+        <label for="weighing_end_date" />
+        <div name="weighing_end_date_div" class="o_row">
+          <field name="weighing_end_date" />
+          <span invisible="not weighing_end_date">·</span>
+          <field
+            name="weighing_end_hour"
+            widget="float_time"
+            invisible="not weighing_end_date"
+          />
+        </div>
+      </field>
+      <xpath
+        expr="//field[@name='move_ids_without_package']/list/field[@name='quantity']"
+        position="before"
+      >
+        <xpath
+          expr="//field[@name='move_ids_without_package']/list/field[@name='deca_weight']"
+          position="move"
+        />
+        <field name="tare" optional="show" />
+        <field name="weighing_discount" optional="show" />
+      </xpath>
+      <xpath
+        expr="//field[@name='move_ids_without_package']/list/field[@name='quantity']"
+        position="after"
+      >
+        <xpath
+          expr="//field[@name='move_ids_without_package']/list/field[@name='picked']"
+          position="move"
+        />
+      </xpath>
+      <xpath
+        expr="//field[@name='move_ids_without_package']/list/field[@name='picked']"
+        position="attributes"
+      >
+        <attribute name="optional">show</attribute>
+      </xpath>
+      <xpath expr="//header/button[@name='button_validate']" position="before">
+        <field name="weighing_all_picked" invisible="1" />
+      </xpath>
+      <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">
+        <attribute name="invisible" add="not weighing_all_picked" separator=" or " />
+      </xpath>
+      <xpath expr="//header/button[@name='button_validate'][2]" position="attributes">
+        <attribute name="invisible" add="not weighing_all_picked" separator=" or " />
+      </xpath>
+    </field>
+  </record>
+</odoo>

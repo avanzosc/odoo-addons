@@ -3,7 +3,7 @@
 
 {
     "name": "Base Import Wizard",
-    "version": "18.0.1.0.0",
+    "version": "18.0.2.0.0",
     "category": "Hidden/Tools",
     "license": "AGPL-3",
     "author": "AvanzOSC",
@@ -16,6 +16,6 @@
         "security/ir.model.access.csv",
         "views/base_import_views.xml",
     ],
-    "external_dependencies": {"python": ["xlrd"]},
+    "external_dependencies": {"python": ["openpyxl", "xlrd"]},
     "installable": True,
 }

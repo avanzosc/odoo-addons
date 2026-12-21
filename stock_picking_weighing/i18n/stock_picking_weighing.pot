@@ -1,0 +1,84 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* stock_picking_weighing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 12:07+0000\n"
+"PO-Revision-Date: 2026-12-02 12:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: stock_picking_weighing
+#: model:ir.model,name:stock_picking_weighing.model_stock_move
+msgid "Stock Move"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_move__tare
+msgid "Tare"
+msgstr ""
+
+#. module: stock_picking_weighing
+#. odoo-python
+#: code:addons/stock_picking_weighing/models/stock_move.py:0
+msgid "The tare weight cannot exceed the DeCA weight."
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model,name:stock_picking_weighing.model_stock_picking
+msgid "Transfer"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_end_date
+msgid "End Date"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_end_hour
+msgid "End Hour"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_start_date
+msgid "Start Date"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_start_hour
+msgid "Start Hour"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_move__weighing_discount
+msgid "Discount"
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,help:stock_picking_weighing.field_stock_move__weighing_discount
+msgid "Weight discounted from the quantity. It must be lower than the tare."
+msgstr ""
+
+#. module: stock_picking_weighing
+#: model:ir.model.fields,field_description:stock_picking_weighing.field_stock_picking__weighing_all_picked
+msgid "All Operations Picked"
+msgstr ""
+
+#. module: stock_picking_weighing
+#. odoo-python
+#: code:addons/stock_picking_weighing/models/stock_move.py:0
+msgid "The discount cannot be negative."
+msgstr ""
+
+#. module: stock_picking_weighing
+#. odoo-python
+#: code:addons/stock_picking_weighing/models/stock_move.py:0
+msgid "The discount of %(product)s must be lower than the tare: enter the tare first."
+msgstr ""
