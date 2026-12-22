@@ -46,6 +46,10 @@ Usage
 * In Invoicing - Configuration - Settings - DECA, enable "Show DECA
   information on invoices" to show the DECA information on invoices and their
   reports. It is disabled by default.
+* In Sales - Configuration - Settings - DECA, enable "Hide DECA fields on
+  sale order lines" to hide the DECA fields of the order lines, in the order form, the
+  order lines list, the search filters and the order report. It is disabled by 
+  default.
 
 Bug Tracker
 ===========

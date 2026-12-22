@@ -21,6 +21,7 @@
         "account",
     ],
     "data": [
+        "security/l10n_es_deca_oca_origin_groups.xml",
         "security/ir.model.access.csv",
         "security/l10n_es_deca_oca_origin_security.xml",
         "data/l10n_es_deca_oca_origin_data.xml",

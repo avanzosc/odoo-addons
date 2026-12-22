@@ -27,18 +27,33 @@
       >
         <field
           name="place_of_loading_id"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
           optional="show"
           context="{'show_city': True}"
         />
         <field
           name="place_of_delivery_ids"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
           widget="many2many_tags"
           optional="show"
           context="{'show_city': True}"
         />
-        <field name="upload_date" widget="date" optional="show" />
-        <field name="occupation" optional="show" />
-        <field name="deca_weight" optional="show" />
+        <field
+          name="upload_date"
+          widget="date"
+          optional="show"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
+        />
+        <field
+          name="occupation"
+          optional="show"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
+        />
+        <field
+          name="deca_weight"
+          optional="show"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
+        />
       </xpath>
       <field name="partner_shipping_id" position="after">
         <field name="sale_import_id" />
@@ -95,11 +110,13 @@
         <field
           name="order_line"
           string="Place of loading"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
           filter_domain="[('order_line.place_of_loading_id', 'ilike', self)]"
         />
         <field
           name="order_line"
           string="Place of delivery"
+          groups="!l10n_es_deca_oca_origin.group_hide_deca_sale_line"
           filter_domain="[('order_line.place_of_delivery_ids.name', 'ilike', self)]"
         />
         <field name="tractor_license_plate_id" string="Tractor" />

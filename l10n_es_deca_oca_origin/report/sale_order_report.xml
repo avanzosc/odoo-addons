@@ -22,6 +22,10 @@
         t-set="show_deca_transport"
         t-value="bool(doc.carrier_contact_id or doc.tractor_license_plate_id or doc.trailer_license_plate_id or doc.special_authorization)"
       />
+      <t
+        t-set="show_deca_lines"
+        t-value="show_deca_transport and not doc._get_hide_deca_sale_line()"
+      />
       <div class="row mb-4" id="transport_informations" t-if="show_deca_transport">
         <div t-if="doc.carrier_contact_id" class="col">
           <strong>Carrier</strong>
@@ -45,38 +49,38 @@
       <th
         name="th_upload_date"
         class="text-end text-nowrap"
-        t-if="show_deca_transport"
+        t-if="show_deca_lines"
       >Upload Date</th>
       <th
         name="th_loading"
         class="text-end text-nowrap"
-        t-if="show_deca_transport"
+        t-if="show_deca_lines"
       >Place of loading</th>
       <th
         name="th_delivery"
         class="text-end text-nowrap"
-        t-if="show_deca_transport"
+        t-if="show_deca_lines"
       >Place of delivery</th>
     </th>
     <th name="th_priceunit" position="after">
       <th
         name="th_deca_weight"
         class="text-end text-nowrap"
-        t-if="show_deca_transport"
+        t-if="show_deca_lines"
       >Deca Weight</th>
     </th>
     <td name="td_name" position="before">
-      <td name="td_upload_date" t-if="show_deca_transport">
+      <td name="td_upload_date" t-if="show_deca_lines">
         <span t-if="line.upload_date" t-field="line.upload_date" />
       </td>
-      <td name="td_loading" t-if="show_deca_transport">
+      <td name="td_loading" t-if="show_deca_lines">
         <t
           t-set="place_of_loading"
           t-value="line.place_of_loading_id.with_context(show_city=True)"
         />
         <span t-if="place_of_loading" t-field="place_of_loading.display_name" />
       </td>
-      <td name="td_delivery" t-if="show_deca_transport">
+      <td name="td_delivery" t-if="show_deca_lines">
         <t
           t-set="place_of_deliveries"
           t-value="line.place_of_delivery_ids.with_context(show_city=True)"
@@ -88,7 +92,7 @@
       </td>
     </td>
     <td name="td_priceunit" position="after">
-      <td name="td_deca_weight" class="text-end" t-if="show_deca_transport">
+      <td name="td_deca_weight" class="text-end" t-if="show_deca_lines">
         <span t-if="line.deca_weight" t-field="line.deca_weight" />
       </td>
     </td>

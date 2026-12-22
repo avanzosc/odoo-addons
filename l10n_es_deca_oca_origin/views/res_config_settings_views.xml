@@ -13,4 +13,21 @@
       </block>
     </field>
   </record>
+
+  <record id="res_config_settings_view_form_sale" model="ir.ui.view">
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="sale.res_config_settings_view_form" />
+    <field name="arch" type="xml">
+      <block name="quotation_order_setting_container" position="after">
+        <block title="DECA" name="sale_deca_setting_container">
+          <setting
+            string="Hide DECA fields on sale order lines"
+            help="Hide DECA fields on sale order lines."
+          >
+            <field name="group_hide_deca_sale_line" />
+          </setting>
+        </block>
+      </block>
+    </field>
+  </record>
 </odoo>

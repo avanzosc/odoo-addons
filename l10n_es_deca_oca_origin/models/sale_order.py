@@ -67,6 +67,16 @@ class SaleOrder(models.Model):
             else False
         )
 
+    @api.model
+    def _get_hide_deca_sale_line(self):
+        group = self.env.ref(
+            "l10n_es_deca_oca_origin.group_hide_deca_sale_line",
+            raise_if_not_found=False,
+        )
+        return bool(group) and group in (
+            self.env.ref("base.group_user").sudo().implied_ids
+        )
+
     @api.depends("order_line", "order_line.deca_weight")
     def _compute_deca_weight(self):
         for sale in self:
