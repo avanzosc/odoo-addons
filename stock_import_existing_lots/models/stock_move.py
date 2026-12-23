@@ -20,7 +20,6 @@ class StockMove(models.Model):
             move.display_import_lot = (
                 move.has_tracking != "none"
                 and move.product_id
-                and not move.origin_returned_move_id.id
                 and move.state not in ("done", "cancel")
             )
         return result
