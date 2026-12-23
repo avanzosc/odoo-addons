@@ -1,0 +1,113 @@
+name: pr-labels
+
+# Pone una sola etiqueta de estado a cada PR abierto:
+#   - "work in progress": si el PR ya la tiene, se respeta y no se pone otra.
+#   - "error": si la última ejecución de los tests del PR ha fallado.
+#   - "stale": si el PR lleva más de 45 días abierto sin fusionarse.
+# Si aplican "error" y "stale" a la vez, gana "error".
+# Solo gestiona esas tres etiquetas; las demás etiquetas del PR no se tocan.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_run:
+    workflows: ["tests"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-labels
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          STALE_DAYS: "45"
+          TEST_WORKFLOWS: "tests"
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const WIP = "work in progress";
+            const STALE = "stale";
+            const ERROR = "error";
+            const MANAGED = [WIP, STALE, ERROR];
+            const staleDays = parseInt(process.env.STALE_DAYS, 10);
+            const testWorkflows = process.env.TEST_WORKFLOWS.split(",").map((s) => s.trim());
+            const colors = {[STALE]: "ededed", [ERROR]: "d73a4a"};
+
+            // Crear las etiquetas si no existen
+            for (const name of [STALE, ERROR]) {
+              try {
+                await github.rest.issues.getLabel({owner, repo, name});
+              } catch (e) {
+                if (e.status !== 404) throw e;
+                await github.rest.issues.createLabel({owner, repo, name, color: colors[name]});
+                core.info(`Etiqueta creada: ${name}`);
+              }
+            }
+
+            let prs = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", per_page: 100,
+            });
+            // Tras una ejecución de tests, revisar solo los PRs de ese commit
+            if (context.eventName === "workflow_run") {
+              const sha = context.payload.workflow_run.head_sha;
+              prs = prs.filter((p) => p.head.sha === sha);
+            }
+
+            // Estado de los tests del último commit: "failure", "success", "pending" o "none"
+            async function testState(sha) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner, repo, head_sha: sha, per_page: 100,
+              });
+              const latest = {};
+              for (const r of runs) {
+                if (!testWorkflows.includes(r.name)) continue;
+                const prev = latest[r.name];
+                if (!prev || new Date(r.created_at) > new Date(prev.created_at)) latest[r.name] = r;
+              }
+              const list = Object.values(latest);
+              if (!list.length) return "none";
+              if (list.some((r) => ["failure", "timed_out", "startup_failure"].includes(r.conclusion))) return "failure";
+              if (list.some((r) => r.status !== "completed")) return "pending";
+              return "success";
+            }
+
+            const now = Date.now();
+            for (const pr of prs) {
+              const current = pr.labels.map((l) => l.name).filter((n) => MANAGED.includes(n));
+              let wanted;
+              if (current.includes(WIP)) {
+                wanted = WIP;
+              } else {
+                const tests = await testState(pr.head.sha);
+                const ageDays = (now - new Date(pr.created_at).getTime()) / 86400000;
+                if (tests === "failure" || (tests === "pending" && current.includes(ERROR))) {
+                  wanted = ERROR;
+                } else if (ageDays > staleDays) {
+                  wanted = STALE;
+                } else {
+                  wanted = null;
+                }
+              }
+              for (const name of current) {
+                if (name !== wanted) {
+                  await github.rest.issues.removeLabel({owner, repo, issue_number: pr.number, name});
+                }
+              }
+              if (wanted && !current.includes(wanted)) {
+                await github.rest.issues.addLabels({owner, repo, issue_number: pr.number, labels: [wanted]});
+              }
+              if (wanted !== (current.length === 1 ? current[0] : undefined) || current.length > 1) {
+                core.info(`#${pr.number}: [${current.join(", ")}] -> ${wanted || "(ninguna)"}`);
+              }
+            }
