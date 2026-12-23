@@ -20,7 +20,7 @@ weighbridge ticket.
 * Origin and destination of the goods: in receptions, the origin is the contact of the
   picking and the destination the address of the warehouse (or of the company); in
   deliveries, the other way round.
-* One line per operation with the material, the gross weight, the tare, the
+* One line per operation with the material, the gross weight (DeCA weight), the tare, the
   discount and the net weight (quantity), and the total net weight under the net
   column. The material is the description of the
   sale order line or, if the description is the name of the product with its internal
