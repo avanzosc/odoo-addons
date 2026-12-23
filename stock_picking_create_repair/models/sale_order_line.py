@@ -107,7 +107,8 @@ class SaleOrderLine(models.Model):
         )
         if repairs:
             qty = sum(repairs.mapped("product_qty"))
-            amount_untaxed = sum(repairs.mapped("amount_untaxed"))
+            # Same amount used to set the price of the sale order line
+            amount_untaxed = sum(repairs.mapped("price_in_sale_budget"))
             price_unit = amount_untaxed / qty
             values["quantity"] = qty
             values["price_unit"] = price_unit
