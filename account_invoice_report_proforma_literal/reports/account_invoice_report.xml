@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <template
+    id="report_invoice_document"
+    inherit_id="account.report_invoice_document"
+    priority="99"
+  >
+    <xpath
+      expr="//t[@t-set='layout_document_title']/span[@t-if='not proforma']"
+      position="replace"
+    />
+    <xpath
+      expr="//t[@t-set='layout_document_title']/span[@t-elif=&quot;o.state == 'posted'&quot;]"
+      position="replace"
+    />
+  </template>
+</odoo>
