@@ -11,6 +11,12 @@
           optional="show"
         />
         <field
+          name="estimated_cost"
+          groups="product_cost_security.group_product_cost"
+          optional="show"
+          sum="Total estimated cost"
+        />
+        <field
           name="cost"
           groups="product_cost_security.group_product_cost"
           optional="show"
@@ -30,6 +36,10 @@
           groups="product_cost_security.group_product_cost"
         />
         <field name="cost" groups="product_cost_security.group_product_cost" />
+        <field
+          name="estimated_cost"
+          groups="product_cost_security.group_product_cost"
+        />
       </field>
     </field>
   </record>

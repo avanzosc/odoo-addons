@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="view_repair_order_form" model="ir.ui.view">
+    <field name="model">repair.order</field>
+    <field name="inherit_id" ref="repair_service.view_repair_order_form_inherit" />
+    <field name="arch" type="xml">
+      <field name="repair_service_ids" position="attributes">
+        <attribute
+          name="readonly"
+        >state == 'cancel' or (state == 'done' and is_locked)</attribute>
+      </field>
+    </field>
+  </record>
+</odoo>
