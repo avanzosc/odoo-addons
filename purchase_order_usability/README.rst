@@ -6,7 +6,17 @@
 Purchase Order Usability
 ========================
 
-Approve date, planned date and effective date in purchase order tree view.
+Usability improvements for purchase orders:
+
+* New stored field "Warehouse" on purchase orders, taken from the warehouse of
+  the operation type.
+* In the RFQ and purchase order list views, new optional columns:
+  "Arrival" (effective date), "Warehouse" and "Created on".
+* In the RFQ list view, the "Order Deadline" is shown as a plain date.
+* In the purchase order form, the "Order Deadline" is always visible, also in
+  confirmed orders.
+* In the RFQ and purchase order searches, new date filters and group bys for
+  "Arrival", "Confirmation Date" and "Created on", and a "Warehouse" group by.
 
 Bug Tracker
 ===========
@@ -26,3 +36,4 @@ Contributors
 
 * Berezi Amubieta <bereziamubieta@avanzosc.es>
 * Ana Juaristi <anajuaristi@avanzosc.es>
+* Oihane Crucelaegui <oihanecrucelaegi@avanzosc.es>

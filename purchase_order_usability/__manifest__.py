@@ -4,7 +4,7 @@
     "name": "Purchase Order Usability",
     "version": "18.0.1.0.0",
     "author": "Avanzosc",
-    "category": "Inventory",
+    "category": "Purchases",
     "website": "https://github.com/avanzosc/odoo-addons",
     "depends": [
         "purchase_stock",
