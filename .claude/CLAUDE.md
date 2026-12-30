@@ -25,8 +25,9 @@ CI runs pre-commit on every PR; locally it only runs on `git commit` after
 `pre-commit install`. It follows the OCA setup (`.pre-commit-config.yaml`): ruff (lint
 and format, config in `.ruff.toml`, py310, isort sections `odoo` / `odoo.addons`),
 pylint-odoo (`.pylintrc` optional checks, `.pylintrc-mandatory` blocking), prettier with
-the XML plugin, eslint, the OCA module and `.po` checks, and whool (generates each
-addon's `pyproject.toml`).
+the XML plugin, eslint, the OCA module and `.po` checks, and generators: whool (each
+addon's `pyproject.toml`) and `oca-gen-external-dependencies` (`requirements.txt`, from
+the manifests' `external_dependencies`). CI fails if generated files are not committed.
 
 ```bash
 pre-commit run --files <addon>/path/to/file.py   # lint specific files
@@ -53,15 +54,15 @@ odoo -c <odoo.conf> -d <test_db> -u <addon> --test-tags /<addon>:TestClass.test_
 The `addons_path` must include this repo, the OCA dependencies and the sibling AvanzOSC
 repos. `odoo` is `odoo-bin` when running from a source checkout.
 
-CI (`.github/workflows/test.yml`) runs in the `ghcr.io/oca/oca-ci/py3.10-odoo18.0`
-container on PRs to `18.0*` and pushes to `18.0`, and **only tests the addons changed**
-in the diff. `.github/scripts/ci_prepare_addons.py` resolves dependencies (this repo →
-cloned sibling AvanzOSC repos → Odoo core → OCA wheels via pip), skips addons whose
-dependencies cannot be found (Enterprise/private) and exports `TEST_ADDONS` /
-`DEP_ADDONS`. The run fails on any `ERROR` or `CRITICAL` line in the Odoo log, not only
-on failing tests, so even an addon without tests gets an install check. To run it for
-specific addons, use the workflow's manual `workflow_dispatch` with a comma-separated
-`addons` list.
+CI (`.github/workflows/test.yml`) runs against both Odoo and OCB 18.0 (`oca-ci` py3.10
+containers) on PRs to `18.0*` and pushes to `18.0`, and **only tests the addons
+changed** in the diff. `.github/scripts/ci_prepare_addons.py` resolves dependencies
+(this repo → cloned sibling AvanzOSC repos → Odoo core → OCA wheels via pip), skips
+addons whose dependencies cannot be found (Enterprise/private) and exports `TEST_ADDONS`
+/ `DEP_ADDONS`. The run fails on any `ERROR` or `CRITICAL` line in the Odoo log, not
+only on failing tests, so even an addon without tests gets an install check. To run it
+for specific addons, use the workflow's manual `workflow_dispatch` with a
+comma-separated `addons` list.
 
 ## Git conventions
 
