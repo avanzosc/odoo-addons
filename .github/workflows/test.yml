@@ -117,6 +117,11 @@ jobs:
         env:
           ADDONS_INPUT: ${{ github.event.inputs.addons }}
         run: |
+          # Libraries needed only by the tests, also by the ones of the OCA
+          # addons imported from our tests (e.g. odoo-test-helper).
+          if [ -f test-requirements.txt ]; then
+            python -m pip install --quiet -r test-requirements.txt
+          fi
           python .github/scripts/ci_prepare_addons.py \
             --repo-dir . $EXTRA_DIR_ARGS \
             --diff-base "${DIFF_BASE:-}" \
