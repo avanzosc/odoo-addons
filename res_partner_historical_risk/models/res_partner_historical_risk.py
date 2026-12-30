@@ -9,18 +9,27 @@ class ResPartnerHistoricalRisk(models.Model):
     _description = "Partner Historical Risk"
 
     partner_id = fields.Many2one(
-        string="Contact", comodel_name="res.partner", readonly=True
+        string="Contact",
+        comodel_name="res.partner",
+        required=True,
+        readonly=True,
+        index=True,
+        ondelete="cascade",
     )
     commercial_partner_id = fields.Many2one(
+        string="Commercial Entity",
         comodel_name="res.partner",
-        related="partner_id.commercial_partner_id",
-        store=True,
+        readonly=True,
     )
     sale_type = fields.Many2one(
-        comodel_name="sale.order.type", related="partner_id.sale_type", store=True
+        string="Sale Order Type",
+        comodel_name="sale.order.type",
+        readonly=True,
     )
     company_id = fields.Many2one(
-        comodel_name="res.company", related="partner_id.company_id", store=True
+        string="Company",
+        comodel_name="res.company",
+        readonly=True,
     )
     date = fields.Date(readonly=True)
     risk_total_amount = fields.Float(string="Amount Risk", readonly=True)
