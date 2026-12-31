@@ -4,7 +4,7 @@
     "name": "Product Code Generator",
     "summary": "Auto-generate the product reference from brand, family, "
     "subfamily and season",
-    "version": "18.0.1.0.0",
+    "version": "18.0.2.0.0",
     "category": "Inventory/Inventory",
     "license": "AGPL-3",
     "author": "AvanzOSC",

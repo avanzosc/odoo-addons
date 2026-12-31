@@ -4,13 +4,9 @@
     <field name="model">product.template</field>
     <field name="inherit_id" ref="product.product_template_form_view" />
     <field name="arch" type="xml">
-      <xpath expr="//field[@name='sale_ok']/.." position="before">
+      <field name="categ_id" position="after">
         <field name="family_id" placeholder="Family" />
-        <field
-          name="sub_family_id"
-          placeholder="Subfamily"
-          domain="[('parent_id', '=', family_id)]"
-        />
+        <field name="sub_family_id" placeholder="Subfamily" />
         <field name="season_id" placeholder="Season" />
         <button
           name="generate_code"
@@ -19,7 +15,7 @@
           class="btn-secondary"
           invisible="default_code"
         />
-      </xpath>
+      </field>
     </field>
   </record>
 
