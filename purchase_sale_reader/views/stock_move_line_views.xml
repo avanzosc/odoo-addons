@@ -13,7 +13,7 @@
           name="reader_ps"
           context="{'from_stock_picking': True}"
           optional="show"
-          invisible="picking_type_code not in ('incoming', 'outgoing')"
+          invisible="picking_type_code not in ['incoming','outgoing']"
         />
       </field>
     </field>
@@ -28,7 +28,8 @@
         <field
           name="reader_ps"
           context="{'from_stock_picking': True}"
-          invisible="picking_type_code not in ('incoming', 'outgoing')"
+          optional="show"
+          invisible="picking_type_code not in ['incoming','outgoing']"
         />
       </xpath>
     </field>

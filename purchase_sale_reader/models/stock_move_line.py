@@ -62,6 +62,9 @@ class StockMoveLine(models.Model):
                     "for this model and customer was found."
                 )
             )
+        for barcode_format in barcode_formats:
+            if self._apply_barcode_format(barcode_format):
+                break
 
         return barcode_formats
 
