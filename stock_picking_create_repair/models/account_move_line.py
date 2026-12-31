@@ -1,6 +1,6 @@
 # Copyright 2022 Alfredo de la Fuente - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 class AccountMoveLine(models.Model):
@@ -111,10 +111,14 @@ class AccountMoveLine(models.Model):
             if line.sale_line_ids and len(line.sale_line_ids) == 1:
                 sale_line = line.sale_line_ids[0]
                 if sale_line.is_repair and sale_line.product_to_repair_id:
+                    # Changing the product recomputes the price and the taxes, so
+                    # the ones coming from the repairs have to be kept.
                     vals = {
                         "product_id": sale_line.product_to_repair_id.id,
                         "product_uom_id": sale_line.product_to_repair_id.uom_id.id,
                         "name": sale_line.product_to_repair_id.name,
+                        "price_unit": line.price_unit,
+                        "tax_ids": [Command.set(line.tax_ids.ids)],
                     }
                     line._put_invoice_in_repair_order(sale_line)
             if vals:
