@@ -11,6 +11,9 @@ class ResPartner(models.Model):
         self.ensure_one()
         vals = {
             "partner_id": self.id,
+            "commercial_partner_id": self.commercial_partner_id.id,
+            "sale_type": self.sale_type.id,
+            "company_id": self.env.company.id,
             "date": fields.Date.today(),
             "risk_total_amount": self.risk_total_amount,
             "credit_policy_amount": self.credit_policy_amount,
